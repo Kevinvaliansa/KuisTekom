@@ -17,8 +17,11 @@
   </script>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- QR Code Generator CDN (with automatic image fallback) -->
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <!-- Lenis Smooth Scroll CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.css" />
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js" defer></script>
+  <!-- QR Code Generator CDN (deferred, with automatic image fallback) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -58,27 +61,17 @@
     }
   </script>
   <style>
-    @property --fire-angle {
-      syntax: '<angle>';
-      initial-value: 0deg;
-      inherits: false;
-    }
-
-    /* Engineering blueprint dot-grid canvas */
+    /* Lightweight blue skylight canvas (single non-repeating top gradient — zero scroll repaint lag) */
     .bg-arena {
       background-color: #f1f6fd;
-      background-image:
-        radial-gradient(ellipse 75% 42% at 50% -8%, rgba(47, 116, 232, 0.16), transparent 70%),
-        radial-gradient(rgba(33, 92, 212, 0.13) 1px, transparent 1px);
-      background-size: 100% 100%, 24px 24px;
+      background-image: radial-gradient(ellipse 80% 420px at 50% -40px, rgba(47, 116, 232, 0.14), transparent 72%);
+      background-repeat: no-repeat;
     }
 
     .dark .bg-arena {
       background-color: #070d19;
-      background-image:
-        radial-gradient(ellipse 75% 42% at 50% -8%, rgba(47, 116, 232, 0.2), transparent 70%),
-        radial-gradient(rgba(96, 165, 250, 0.1) 1px, transparent 1px);
-      background-size: 100% 100%, 24px 24px;
+      background-image: radial-gradient(ellipse 80% 420px at 50% -40px, rgba(47, 116, 232, 0.18), transparent 72%);
+      background-repeat: no-repeat;
     }
 
     @keyframes modalPopIn {
@@ -96,37 +89,21 @@
       display: block;
     }
 
-    /* Fiery #1 Border Animations */
-    @keyframes fireSpin {
-      0% { --fire-angle: 0deg; }
-      100% { --fire-angle: 360deg; }
+    /* GPU Compositor-Only Fiery #1 Animations (transform & opacity only — zero per-frame blur/paint) */
+    @keyframes fireRotate {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
     }
 
-    @keyframes fireShiftFallback {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    @keyframes fireHaloPulse {
-      0% { opacity: 0.65; transform: scale(0.992); }
-      50% { opacity: 0.96; transform: scale(1.01); }
-      100% { opacity: 0.72; transform: scale(1); }
+    @keyframes fireHaloOpacity {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
     }
 
     @keyframes flameFlicker {
-      0%, 100% {
-        transform: scale(1) rotate(-2deg);
-        filter: drop-shadow(0 0 4px rgba(251, 146, 60, 0.9));
-      }
-      35% {
-        transform: scale(1.09, 1.15) rotate(2deg);
-        filter: drop-shadow(0 0 9px rgba(250, 204, 21, 1));
-      }
-      70% {
-        transform: scale(0.95, 1.06) rotate(-1deg);
-        filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.9));
-      }
+      0%, 100% { transform: scale(1) rotate(-2deg); }
+      35% { transform: scale(1.08, 1.13) rotate(2deg); }
+      70% { transform: scale(0.96, 1.05) rotate(-1deg); }
     }
 
     @keyframes emberRise {
@@ -134,10 +111,10 @@
         transform: translate3d(0, 2px, 0) scale(0.6);
         opacity: 0;
       }
-      18% { opacity: 1; }
-      72% { opacity: 0.85; }
+      18% { opacity: 0.95; }
+      72% { opacity: 0.8; }
       100% {
-        transform: translate3d(var(--drift, 4px), -26px, 0) scale(0.15);
+        transform: translate3d(var(--drift, 4px), -24px, 0) scale(0.2);
         opacity: 0;
       }
     }
@@ -299,54 +276,9 @@
       position: relative;
       padding: 3px;
       border-radius: 1.35rem;
-      background: linear-gradient(120deg, #b91c1c, #ea580c, #f97316, #facc15, #fef08a, #f97316, #dc2626);
-      background-size: 240% 240%;
-      animation: fireShiftFallback 3.2s ease infinite;
+      background: linear-gradient(135deg, #b91c1c, #ea580c, #f59e0b);
+      box-shadow: 0 0 18px -2px rgba(249, 115, 22, 0.45), 0 0 6px rgba(220, 38, 38, 0.25);
       isolation: isolate;
-    }
-
-    @supports (background: conic-gradient(from 0deg, red, yellow)) {
-      .rank-one-fire {
-        background: conic-gradient(
-          from var(--fire-angle),
-          #9a3412 0deg,
-          #dc2626 36deg,
-          #f97316 84deg,
-          #fbbf24 126deg,
-          #fef9c3 148deg,
-          #facc15 170deg,
-          #ea580c 220deg,
-          #b91c1c 282deg,
-          #f97316 322deg,
-          #9a3412 360deg
-        );
-        background-size: auto;
-        animation: fireSpin 2.6s linear infinite;
-      }
-    }
-
-    .rank-one-fire::before {
-      content: '';
-      position: absolute;
-      inset: -4px;
-      border-radius: inherit;
-      background: conic-gradient(
-        from var(--fire-angle),
-        rgba(220, 38, 38, 0.78),
-        rgba(249, 115, 22, 0.92),
-        rgba(250, 204, 21, 0.98),
-        rgba(234, 88, 12, 0.84),
-        rgba(185, 28, 28, 0.76)
-      );
-      filter: blur(13px);
-      z-index: -1;
-      pointer-events: none;
-      animation: fireSpin 2.6s linear infinite, fireHaloPulse 1.55s ease-in-out infinite;
-    }
-
-    .dark .rank-one-fire::before {
-      filter: blur(16px);
-      opacity: 0.95;
     }
 
     .rank-one-fire::after {
@@ -354,15 +286,48 @@
       position: absolute;
       inset: 0;
       border-radius: inherit;
-      background: radial-gradient(
-        82% 56% at 50% 0%,
-        rgba(254, 240, 138, 0.8) 0%,
-        rgba(251, 146, 60, 0.34) 46%,
-        transparent 76%
-      );
-      z-index: 1;
+      box-shadow: 0 0 26px 2px rgba(249, 115, 22, 0.52), 0 0 12px rgba(250, 204, 21, 0.35);
+      z-index: -1;
       pointer-events: none;
-      animation: fireHaloPulse 1.25s ease-in-out infinite reverse;
+      animation: fireHaloOpacity 2s ease-in-out infinite;
+      will-change: opacity;
+    }
+
+    .dark .rank-one-fire::after {
+      box-shadow: 0 0 32px 3px rgba(249, 115, 22, 0.65), 0 0 14px rgba(234, 88, 12, 0.45);
+    }
+
+    .rank-one-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+      contain: strict;
+    }
+
+    .rank-one-ring::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 240%;
+      aspect-ratio: 1;
+      background: conic-gradient(
+        #9a3412 0deg,
+        #dc2626 38deg,
+        #f97316 86deg,
+        #fbbf24 128deg,
+        #fef9c3 150deg,
+        #facc15 172deg,
+        #ea580c 222deg,
+        #b91c1c 282deg,
+        #f97316 322deg,
+        #9a3412 360deg
+      );
+      animation: fireRotate 3s linear infinite;
+      will-change: transform;
     }
 
     .rank-one-inner {
@@ -370,26 +335,23 @@
       z-index: 2;
       border-radius: calc(1.35rem - 3px);
       background: linear-gradient(135deg, #fffdf9 0%, #fff7ed 58%, #ffedd5 100%);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.95),
-        inset 0 0 24px rgba(249, 115, 22, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
 
     .dark .rank-one-inner {
       background: linear-gradient(140deg, #21140c 0%, #2d170a 56%, #1c1009 100%);
-      box-shadow:
-        inset 0 1px 0 rgba(254, 215, 170, 0.16),
-        inset 0 0 28px rgba(249, 115, 22, 0.22);
+      box-shadow: inset 0 1px 0 rgba(254, 215, 170, 0.16);
     }
 
     .rank-one-badge {
       background: linear-gradient(145deg, #b91c1c 0%, #ea580c 48%, #f59e0b 100%);
-      box-shadow: 0 4px 14px -2px rgba(234, 88, 12, 0.65);
+      box-shadow: 0 4px 12px -2px rgba(234, 88, 12, 0.55);
     }
 
     .flame-icon-animated {
-      animation: flameFlicker 1.3s ease-in-out infinite;
+      animation: flameFlicker 1.45s ease-in-out infinite;
       transform-origin: center bottom;
+      will-change: transform;
     }
 
     .fire-embers {
@@ -406,11 +368,29 @@
       width: 4px;
       height: 4px;
       border-radius: 9999px;
-      background: #fef08a;
-      box-shadow: 0 0 7px 1.5px rgba(249, 115, 22, 0.95);
-      animation: emberRise var(--dur, 1.9s) ease-out infinite;
+      background: #fde047;
+      border: 1px solid #f97316;
+      animation: emberRise var(--dur, 2s) ease-out infinite;
       animation-delay: var(--delay, 0s);
+      will-change: transform, opacity;
       opacity: 0;
+    }
+
+    /* Pause GPU animations automatically inside hidden screens */
+    .hidden .rank-one-ring::before,
+    .hidden .rank-one-fire::after,
+    .hidden .flame-icon-animated,
+    .hidden .fire-ember {
+      animation-play-state: paused !important;
+    }
+
+    .review-card-perf {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 136px;
+    }
+
+    .timer-contain {
+      contain: content;
     }
 
     .kbd-chip {
@@ -430,8 +410,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .rank-one-fire,
-      .rank-one-fire::before,
+      .rank-one-ring::before,
       .rank-one-fire::after,
       .flame-icon-animated,
       .fire-ember,
@@ -698,7 +677,7 @@
             Hapus Riwayat
           </button>
         </div>
-        <div id="history-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+        <div id="history-list" data-lenis-prevent class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
       </div>
     </section>
 
@@ -727,7 +706,7 @@
               <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <span id="quiz-timer">00:00.0</span>
+              <span id="quiz-timer" class="timer-contain">00:00.0</span>
             </div>
           </div>
         </div>
@@ -936,7 +915,7 @@
   <div id="app-toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-lg"></div>
 
   <!-- QR Code Share Modal (triggered by clicking the Book icon) -->
-  <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 dark:bg-black/75 flex items-center justify-center p-4">
     <div id="qr-modal-card" class="modal-pop-in bg-white dark:bg-arena-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-sage-200 dark:border-arena-700 text-center relative">
       <button
         id="btn-close-qr"
@@ -985,7 +964,7 @@
   </div>
 
   <!-- Custom Confirmation Modal -->
-  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 dark:bg-black/75 flex items-center justify-center p-4">
     <div class="bg-white dark:bg-arena-900 rounded-3xl max-w-sm w-full p-6 shadow-xl border border-sage-200 dark:border-arena-700">
       <h3 id="modal-title" class="text-lg font-bold text-slate-900 dark:text-white">Konfirmasi</h3>
       <p id="modal-message" class="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed"></p>
@@ -1749,7 +1728,7 @@ END.`;
           ? ['#dc2626', '#ea580c', '#f97316', '#fbbf24', '#fef08a']
           : ['#2f74e8', '#38bdf8', '#10b981', '#fbbf24', '#6366f1'];
 
-        const count = isFireMode ? 90 : 55;
+        const count = isFireMode ? 46 : 28;
         const particles = Array.from({ length: count }, () => ({
           x: w * (0.2 + Math.random() * 0.6),
           y: h * (isFireMode ? 0.35 : 0.25) + (Math.random() - 0.5) * 60,
@@ -1764,7 +1743,7 @@ END.`;
         }));
 
         const startPerf = performance.now();
-        const durationMs = 2400;
+        const durationMs = 1900;
 
         function frame(now) {
           const elapsed = now - startPerf;
@@ -1808,6 +1787,55 @@ END.`;
       }
 
       return { launch, stop };
+    })();
+
+    // =========================================================================
+    // 4B. LENIS SMOOTH SCROLL CONTROLLER
+    // =========================================================================
+    const LenisController = (() => {
+      let instance = null;
+
+      function init() {
+        if (instance || prefersReducedMotion()) return instance;
+        if (typeof window.Lenis !== 'function') return null;
+        try {
+          instance = new window.Lenis({
+            autoRaf: true,
+            lerp: 0.11,
+            wheelMultiplier: 0.95,
+            smoothWheel: true
+          });
+        } catch (e) {
+          instance = null;
+        }
+        return instance;
+      }
+
+      function scrollTop() {
+        if (instance && typeof instance.scrollTo === 'function') {
+          instance.scrollTo(0, { duration: 0.55 });
+        } else if (typeof window.scrollTo === 'function') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      function pause() {
+        if (instance && typeof instance.stop === 'function') instance.stop();
+      }
+
+      function resume() {
+        if (instance && typeof instance.start === 'function') instance.start();
+      }
+
+      function resize() {
+        if (instance && typeof instance.resize === 'function') instance.resize();
+      }
+
+      function isActive() {
+        return Boolean(instance);
+      }
+
+      return { init, scrollTop, pause, resume, resize, isActive };
     })();
 
     // =========================================================================
@@ -1899,6 +1927,7 @@ END.`;
       SoundFX.click();
       renderQrCode(getShareableQuizUrl());
       if (qrModal) {
+        LenisController.pause();
         qrModal.classList.remove('hidden');
         if (qrModalCard) {
           qrModalCard.classList.remove('modal-pop-in');
@@ -1910,6 +1939,7 @@ END.`;
 
     function closeQrModal() {
       if (qrModal) qrModal.classList.add('hidden');
+      LenisController.resume();
     }
 
     async function copyQrUrl() {
@@ -2067,6 +2097,7 @@ END.`;
 
     function showConfirmModal(title, message, onConfirm) {
       cancelPendingAutoNext();
+      LenisController.pause();
       modalTitle.textContent = title;
       modalMessage.textContent = message;
       modalCallback = onConfirm;
@@ -2076,6 +2107,7 @@ END.`;
     function hideConfirmModal() {
       confirmModal.classList.add('hidden');
       modalCallback = null;
+      LenisController.resume();
     }
 
     modalCancel.addEventListener('click', hideConfirmModal);
@@ -2181,14 +2213,14 @@ END.`;
     // =========================================================================
     // 7. LEADERBOARD SERVICE, TOP-3 PODIUM & FIERY #1 UI
     // =========================================================================
+    const FIRE_RING_HTML = '<div class="rank-one-ring" aria-hidden="true"></div>';
+
     const EMBER_SPARKS_HTML = `
       <div class="fire-embers" aria-hidden="true">
-        <span class="fire-ember" style="left: 9%;  --dur: 1.8s; --delay: 0s;    --drift: -5px; width: 4px; height: 4px;"></span>
-        <span class="fire-ember" style="left: 24%; --dur: 2.1s; --delay: 0.45s; --drift: 6px;  width: 3px; height: 3px;"></span>
-        <span class="fire-ember" style="left: 41%; --dur: 1.7s; --delay: 0.9s;  --drift: -4px; width: 5px; height: 5px;"></span>
-        <span class="fire-ember" style="left: 59%; --dur: 2.2s; --delay: 0.25s; --drift: 5px;  width: 4px; height: 4px;"></span>
-        <span class="fire-ember" style="left: 76%; --dur: 1.9s; --delay: 0.75s; --drift: -6px; width: 3px; height: 3px;"></span>
-        <span class="fire-ember" style="left: 90%; --dur: 2.0s; --delay: 1.15s; --drift: 4px;  width: 4px; height: 4px;"></span>
+        <span class="fire-ember" style="left: 14%; --dur: 1.9s; --delay: 0s;    --drift: -5px;"></span>
+        <span class="fire-ember" style="left: 38%; --dur: 2.2s; --delay: 0.55s; --drift: 5px;  width: 3px; height: 3px;"></span>
+        <span class="fire-ember" style="left: 64%; --dur: 1.8s; --delay: 0.25s; --drift: -4px;"></span>
+        <span class="fire-ember" style="left: 86%; --dur: 2.1s; --delay: 0.9s;  --drift: 4px;  width: 3px; height: 3px;"></span>
       </div>
     `;
 
@@ -2367,6 +2399,7 @@ END.`;
         return `
           <div class="order-1 sm:order-2 sm:-mt-3">
             <div class="rank-one-fire">
+              ${FIRE_RING_HTML}
               ${EMBER_SPARKS_HTML}
               <div class="rank-one-inner p-4 sm:p-5 text-center flex flex-col items-center">
                 <div class="rank-one-badge w-12 h-12 rounded-2xl text-white flex flex-col items-center justify-center mb-2.5">
@@ -2474,6 +2507,7 @@ END.`;
 
         container.innerHTML = `
           <div class="rank-one-fire my-1.5">
+            ${FIRE_RING_HTML}
             ${EMBER_SPARKS_HTML}
             <div class="rank-one-inner px-4 py-3.5 sm:px-5 sm:py-4 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
@@ -2575,21 +2609,21 @@ END.`;
       updateStorageBadges();
       updatePersonalBestChip();
       const highlightKey = normalizePlayerKey(state.playerName || playerNameInput.value);
-      const filteredEntries = getFilteredLeaderboardEntries();
-      const isFiltered = state.leaderboard.filter !== 'all';
+      const settingsList = document.getElementById('leaderboard-settings-list');
+      const resultsList = document.getElementById('leaderboard-results-list');
+      const showSettings = !screenSettings.classList.contains('hidden');
+      const showResults = !screenResults.classList.contains('hidden');
 
-      renderLeaderboardRows(
-        document.getElementById('leaderboard-settings-list'),
-        filteredEntries,
-        highlightKey,
-        isFiltered
-      );
-      renderLeaderboardRows(
-        document.getElementById('leaderboard-results-list'),
-        state.leaderboard.entries,
-        highlightKey,
-        false
-      );
+      if (showSettings) {
+        const filteredEntries = getFilteredLeaderboardEntries();
+        const isFiltered = state.leaderboard.filter !== 'all';
+        renderLeaderboardRows(settingsList, filteredEntries, highlightKey, isFiltered);
+        if (resultsList) resultsList.innerHTML = '';
+      } else if (showResults) {
+        renderLeaderboardRows(resultsList, state.leaderboard.entries, highlightKey, false);
+        if (settingsList) settingsList.innerHTML = '';
+      }
+      LenisController.resize();
     }
 
     function setLeaderboardFilter(filter) {
@@ -2633,6 +2667,7 @@ END.`;
 
         banner.innerHTML = `
           <div class="rank-one-fire text-left">
+            ${FIRE_RING_HTML}
             ${EMBER_SPARKS_HTML}
             <div class="rank-one-inner px-5 py-4 flex items-center gap-3.5">
               <div class="rank-one-badge w-12 h-12 rounded-2xl text-white flex flex-col items-center justify-center shrink-0">
@@ -2768,8 +2803,10 @@ END.`;
           screenResults,
           transitionMode === 'none' ? '' : 'screen-enter-results'
         );
+        renderAllLeaderboards();
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      LenisController.resize();
+      LenisController.scrollTop();
     }
 
     function updateRadioDots() {
@@ -2864,27 +2901,102 @@ END.`;
       return cleaned;
     }
 
-    function renderSegmentedProgressBar() {
-      const bar = document.getElementById('quiz-segmented-bar');
-      if (!bar) return;
-      bar.innerHTML = state.sessionQuestions.map((q, idx) => {
-        const isCurrent = idx === state.currentIndex;
-        let color = 'bg-slate-200 dark:bg-arena-800';
-        if (q.isAnswered) {
-          color = 'bg-sage-500 dark:bg-sage-400';
-        } else if (isCurrent) {
-          color = 'bg-sage-300 dark:bg-sage-700';
-        }
-        const activeStyle = isCurrent ? 'ring-1 ring-sage-600 dark:ring-sage-300 scale-y-125' : 'opacity-90 hover:opacity-100';
-        return `<button type="button" data-seg-index="${idx}" title="Soal ${idx + 1}" class="seg-btn h-full rounded-full transition-all ${color} ${activeStyle}"></button>`;
-      }).join('');
+    let segButtonsCache = [];
+    let gridButtonsCache = [];
 
-      bar.querySelectorAll('.seg-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const targetIdx = parseInt(btn.getAttribute('data-seg-index'), 10);
-          goToQuestion(targetIdx);
-        });
-      });
+    function buildQuizNavigatorsOnce() {
+      const bar = document.getElementById('quiz-segmented-bar');
+      const grid = document.getElementById('question-grid');
+      const total = state.sessionQuestions.length;
+
+      if (bar) {
+        bar.innerHTML = state.sessionQuestions.map((_, idx) =>
+          `<button type="button" data-seg-index="${idx}" title="Soal ${idx + 1}" class="seg-btn h-full rounded-full transition-all bg-slate-200 dark:bg-arena-800 opacity-90 hover:opacity-100"></button>`
+        ).join('');
+        segButtonsCache = Array.from(bar.querySelectorAll('.seg-btn'));
+      }
+
+      if (grid) {
+        grid.innerHTML = state.sessionQuestions.map((_, idx) =>
+          `<button type="button" data-jump-index="${idx}" class="grid-jump-btn h-9 rounded-xl font-mono text-xs font-semibold transition border bg-slate-100 dark:bg-arena-850 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-arena-800 border-transparent">${idx + 1}</button>`
+        ).join('');
+        gridButtonsCache = Array.from(grid.querySelectorAll('.grid-jump-btn'));
+      }
+
+      // Reset cached states if empty (e.g. headless DOM stubs without real child nodes)
+      if (segButtonsCache.length !== total) segButtonsCache = [];
+      if (gridButtonsCache.length !== total) gridButtonsCache = [];
+    }
+
+    function syncQuizNavigators() {
+      const total = state.sessionQuestions.length;
+      if (segButtonsCache.length === total) {
+        for (let idx = 0; idx < total; idx++) {
+          const q = state.sessionQuestions[idx];
+          const isCurrent = idx === state.currentIndex;
+          const nextKey = `${q.isAnswered ? 'a' : 'u'}-${isCurrent ? 'c' : 'n'}`;
+          const btn = segButtonsCache[idx];
+          if (btn.dataset && btn.dataset.navState === nextKey) continue;
+          if (btn.dataset) btn.dataset.navState = nextKey;
+
+          let color = 'bg-slate-200 dark:bg-arena-800';
+          if (q.isAnswered) color = 'bg-sage-500 dark:bg-sage-400';
+          else if (isCurrent) color = 'bg-sage-300 dark:bg-sage-700';
+          const activeStyle = isCurrent
+            ? 'ring-1 ring-sage-600 dark:ring-sage-300 scale-y-125'
+            : 'opacity-90 hover:opacity-100';
+          btn.className = `seg-btn h-full rounded-full transition-all ${color} ${activeStyle}`;
+        }
+      } else {
+        const bar = document.getElementById('quiz-segmented-bar');
+        if (bar) {
+          bar.innerHTML = state.sessionQuestions.map((q, idx) => {
+            const isCurrent = idx === state.currentIndex;
+            let color = 'bg-slate-200 dark:bg-arena-800';
+            if (q.isAnswered) color = 'bg-sage-500 dark:bg-sage-400';
+            else if (isCurrent) color = 'bg-sage-300 dark:bg-sage-700';
+            const activeStyle = isCurrent ? 'ring-1 ring-sage-600 dark:ring-sage-300 scale-y-125' : 'opacity-90 hover:opacity-100';
+            return `<button type="button" data-seg-index="${idx}" title="Soal ${idx + 1}" class="seg-btn h-full rounded-full transition-all ${color} ${activeStyle}"></button>`;
+          }).join('');
+        }
+      }
+
+      if (gridButtonsCache.length === total) {
+        for (let idx = 0; idx < total; idx++) {
+          const q = state.sessionQuestions[idx];
+          const isCurrent = idx === state.currentIndex;
+          const nextKey = `${q.isAnswered ? 'a' : 'u'}-${isCurrent ? 'c' : 'n'}`;
+          const btn = gridButtonsCache[idx];
+          if (btn.dataset && btn.dataset.navState === nextKey) continue;
+          if (btn.dataset) btn.dataset.navState = nextKey;
+
+          let classes = q.isAnswered
+            ? 'bg-sage-500 text-white hover:bg-sage-600 border-transparent'
+            : 'bg-slate-100 dark:bg-arena-850 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-arena-800 border-transparent';
+          if (isCurrent) {
+            classes += ' ring-2 ring-sage-600 dark:ring-sage-400 ring-offset-2 dark:ring-offset-arena-900 font-bold';
+          }
+          btn.className = `grid-jump-btn h-9 rounded-xl font-mono text-xs font-semibold transition border ${classes}`;
+        }
+      } else {
+        const grid = document.getElementById('question-grid');
+        if (grid) {
+          grid.innerHTML = state.sessionQuestions.map((q, idx) => {
+            const isCurrent = idx === state.currentIndex;
+            let classes = q.isAnswered
+              ? 'bg-sage-500 text-white hover:bg-sage-600 border-transparent'
+              : 'bg-slate-100 dark:bg-arena-850 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-arena-800 border-transparent';
+            if (isCurrent) {
+              classes += ' ring-2 ring-sage-600 dark:ring-sage-400 ring-offset-2 dark:ring-offset-arena-900 font-bold';
+            }
+            return `<button type="button" data-jump-index="${idx}" class="grid-jump-btn h-9 rounded-xl font-mono text-xs font-semibold transition border ${classes}">${idx + 1}</button>`;
+          }).join('');
+        }
+      }
+    }
+
+    function renderSegmentedProgressBar() {
+      syncQuizNavigators();
     }
 
     function goToQuestion(index, forcedDirection = null) {
@@ -3001,6 +3113,7 @@ END.`;
 
       updateLiveAutoNextChip();
       showScreen('quiz');
+      buildQuizNavigatorsOnce();
       startQuizTimer();
       state.questionEnteredPerf = performance.now();
       renderQuestion('none');
@@ -3099,13 +3212,6 @@ END.`;
         `;
       }).join('');
 
-      optionsContainer.querySelectorAll('.option-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const selectedIdx = parseInt(btn.getAttribute('data-option-index'), 10);
-          handleSelectOption(selectedIdx);
-        });
-      });
-
       // Keep feedback box hidden unless Mode Kilat auto-next bar is actively running
       if (!state.autoNextTimeout) {
         const feedbackBox = document.getElementById('feedback-box');
@@ -3151,35 +3257,7 @@ END.`;
     }
 
     function renderQuestionGrid() {
-      const grid = document.getElementById('question-grid');
-      grid.innerHTML = state.sessionQuestions.map((q, idx) => {
-        const isCurrent = idx === state.currentIndex;
-        let classes = 'bg-slate-100 dark:bg-arena-850 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-arena-800 border-transparent';
-
-        if (q.isAnswered) {
-          classes = 'bg-sage-500 text-white hover:bg-sage-600 border-transparent';
-        }
-
-        if (isCurrent) {
-          classes += ' ring-2 ring-sage-600 dark:ring-sage-400 ring-offset-2 dark:ring-offset-arena-900 font-bold';
-        }
-
-        return `
-          <button
-            type="button"
-            data-jump-index="${idx}"
-            class="grid-jump-btn h-9 rounded-xl font-mono text-xs font-semibold transition border ${classes}"
-          >
-            ${idx + 1}
-          </button>
-        `;
-      }).join('');
-
-      grid.querySelectorAll('.grid-jump-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          goToQuestion(parseInt(btn.getAttribute('data-jump-index'), 10));
-        });
-      });
+      syncQuizNavigators();
     }
 
     function handleNextOrFinish() {
@@ -3451,7 +3529,7 @@ END.`;
           : '';
 
         return `
-          <div class="p-4 sm:p-5 rounded-2xl border ${q.isCorrect ? 'border-sage-200 dark:border-arena-700 bg-sage-50/30 dark:bg-arena-850/60' : 'border-rose-200 dark:border-rose-900/60 bg-rose-50/30 dark:bg-rose-950/25'}">
+          <div class="review-card-perf p-4 sm:p-5 rounded-2xl border ${q.isCorrect ? 'border-sage-200 dark:border-arena-700 bg-sage-50/30 dark:bg-arena-850/60' : 'border-rose-200 dark:border-rose-900/60 bg-rose-50/30 dark:bg-rose-950/25'}">
             <div class="flex items-center justify-between gap-2 mb-2">
               <div class="flex items-center gap-2">
                 <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Soal ${q.orderIndex} (Asli #${q.id})</span>
@@ -3597,6 +3675,26 @@ END.`;
       );
     });
 
+    // Delegated click handlers (zero per-render listener churn)
+    document.getElementById('options-container').addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('.option-btn') : null;
+      if (!btn) return;
+      const selectedIdx = parseInt(btn.getAttribute('data-option-index'), 10);
+      handleSelectOption(selectedIdx);
+    });
+
+    document.getElementById('quiz-segmented-bar').addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('.seg-btn') : null;
+      if (!btn) return;
+      goToQuestion(parseInt(btn.getAttribute('data-seg-index'), 10));
+    });
+
+    document.getElementById('question-grid').addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('.grid-jump-btn') : null;
+      if (!btn) return;
+      goToQuestion(parseInt(btn.getAttribute('data-jump-index'), 10));
+    });
+
     document.getElementById('btn-open-qr').addEventListener('click', openQrModal);
     document.getElementById('btn-close-qr').addEventListener('click', () => {
       SoundFX.click();
@@ -3642,7 +3740,7 @@ END.`;
       }
     });
 
-    // Initialize preferences & state
+    // Initialize preferences, Lenis smooth scroll & state
     const savedName = getSavedPlayerName();
     if (savedName) {
       playerNameInput.value = savedName;
@@ -3654,6 +3752,11 @@ END.`;
     updateRadioDots();
     renderHistory();
     loadLeaderboard();
+
+    // Initialize Lenis immediately if loaded, or as soon as deferred script finishes
+    if (!LenisController.init()) {
+      window.addEventListener('load', () => LenisController.init(), { once: true });
+    }
   </script>
 </body>
 </html>
