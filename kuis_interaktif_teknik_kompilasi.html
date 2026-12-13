@@ -710,8 +710,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <span id="quiz-progress-label" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tabular-nums">Soal 1 / 30</span>
             <span id="quiz-answered-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sage-100 dark:bg-sage-900/50 text-sage-800 dark:text-sage-200 tabular-nums">0/30 terjawab</span>
-            <span id="quiz-live-correct-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 tabular-nums">0 benar</span>
-            <span id="quiz-streak-pill" class="hidden inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/70 text-orange-800 dark:text-orange-300 border border-orange-300/80 dark:border-orange-700/70 tabular-nums"></span>
+            <span id="quiz-remaining-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-arena-850 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-arena-700 tabular-nums">30 tersisa</span>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -761,25 +760,19 @@
         <!-- Options List -->
         <div id="options-container" class="space-y-3"></div>
 
-        <!-- Feedback Box -->
-        <div id="feedback-box" class="hidden mt-5 rounded-2xl border overflow-hidden">
-          <div class="p-4 text-sm flex items-start justify-between gap-3">
-            <div class="flex items-start gap-3">
-              <div id="feedback-icon" class="shrink-0 mt-0.5"></div>
-              <div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <div id="feedback-title" class="font-bold"></div>
-                  <span id="feedback-combo-tag" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full"></span>
-                </div>
-                <div id="feedback-detail" class="mt-0.5 opacity-90"></div>
-              </div>
+        <!-- Neutral Status / Auto-Next Box (answers revealed only after finishing) -->
+        <div id="feedback-box" class="hidden mt-5 rounded-2xl border border-sage-200 dark:border-sage-800/70 bg-sage-50 dark:bg-sage-900/35 text-sage-900 dark:text-sage-100 overflow-hidden">
+          <div class="px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div id="feedback-icon" class="shrink-0"></div>
+              <div id="feedback-title" class="font-semibold"></div>
             </div>
-            <button id="btn-cancel-autonext" type="button" class="hidden shrink-0 text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/80 dark:bg-black/25 hover:bg-white dark:hover:bg-black/40 border border-current/20 transition">
+            <button id="btn-cancel-autonext" type="button" class="hidden shrink-0 text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/85 dark:bg-black/25 hover:bg-white dark:hover:bg-black/40 border border-sage-300/70 dark:border-sage-700 transition">
               Tahan
             </button>
           </div>
-          <div id="autonext-bar-wrap" class="hidden h-1 w-full bg-black/10 dark:bg-white/10">
-            <div id="autonext-bar" class="h-full bg-current opacity-60"></div>
+          <div id="autonext-bar-wrap" class="hidden h-1 w-full bg-sage-200/80 dark:bg-sage-950/70">
+            <div id="autonext-bar" class="h-full bg-sage-500 dark:bg-sage-400"></div>
           </div>
         </div>
 
@@ -812,8 +805,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">Navigasi Nomor Soal</h3>
           <div class="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Benar</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> Salah</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sage-500 inline-block"></span> Terjawab</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-arena-700 inline-block"></span> Belum</span>
           </div>
         </div>
@@ -1700,6 +1692,10 @@ END.`;
         click() {
           playTone(480, 0.045, 'triangle', 0.035, 0);
         },
+        select() {
+          playTone(540, 0.06, 'sine', 0.055, 0);
+          playTone(660, 0.075, 'triangle', 0.04, 0.03);
+        },
         correct(streak = 1) {
           const idx = Math.min(Math.max(0, streak - 1), PENTATONIC_HZ.length - 1);
           const base = PENTATONIC_HZ[idx];
@@ -2124,20 +2120,38 @@ END.`;
         clearTimeout(state.autoNextTimeout);
         state.autoNextTimeout = null;
       }
+      const feedbackBox = document.getElementById('feedback-box');
       const barWrap = document.getElementById('autonext-bar-wrap');
       const cancelBtn = document.getElementById('btn-cancel-autonext');
+      if (feedbackBox) feedbackBox.classList.add('hidden');
       if (barWrap) barWrap.classList.add('hidden');
       if (cancelBtn) cancelBtn.classList.add('hidden');
     }
 
-    function scheduleAutoNext(isCorrect) {
+    function scheduleAutoNext() {
       cancelPendingAutoNext();
       if (!state.autoNext || !state.isQuizActive) return;
 
-      const delayMs = isCorrect ? 850 : 1500;
+      const delayMs = 520;
+      const feedbackBox = document.getElementById('feedback-box');
+      const feedbackIcon = document.getElementById('feedback-icon');
+      const feedbackTitle = document.getElementById('feedback-title');
       const barWrap = document.getElementById('autonext-bar-wrap');
       const bar = document.getElementById('autonext-bar');
       const cancelBtn = document.getElementById('btn-cancel-autonext');
+
+      const hasMore = state.sessionQuestions.some((item, i) => i > state.currentIndex && !item.isAnswered) ||
+        state.currentIndex < state.sessionQuestions.length - 1;
+      const allAnswered = state.sessionQuestions.every((item) => item.isAnswered);
+      if (!hasMore && !allAnswered) return;
+
+      if (feedbackBox && feedbackIcon && feedbackTitle) {
+        feedbackBox.classList.remove('hidden');
+        feedbackIcon.innerHTML = `<svg class="w-4 h-4 text-sage-600 dark:text-sage-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
+        feedbackTitle.textContent = !hasMore && allAnswered
+          ? 'Semua soal terjawab — membuka hasil akhir...'
+          : 'Jawaban tersimpan — lanjut ke soal berikutnya...';
+      }
 
       if (barWrap && bar) {
         barWrap.classList.remove('hidden');
@@ -2155,12 +2169,11 @@ END.`;
           (item, i) => i > state.currentIndex && !item.isAnswered
         );
         if (nextUnanswered >= 0) {
-          goToQuestion(nextUnanswered);
+          goToQuestion(nextUnanswered, 'next');
         } else if (state.currentIndex < state.sessionQuestions.length - 1) {
-          goToQuestion(state.currentIndex + 1);
-        } else {
-          const allAnswered = state.sessionQuestions.every((item) => item.isAnswered);
-          if (allAnswered) finishQuiz();
+          goToQuestion(state.currentIndex + 1, 'next');
+        } else if (state.sessionQuestions.every((item) => item.isAnswered)) {
+          finishQuiz();
         }
       }, delayMs);
     }
@@ -2851,28 +2864,6 @@ END.`;
       return cleaned;
     }
 
-    function updateStreakBadge(animate = false) {
-      const pill = document.getElementById('quiz-streak-pill');
-      if (!pill) return;
-      if (state.currentStreak >= 2) {
-        pill.classList.remove('hidden', 'animate-combo-pop');
-        if (state.currentStreak >= 10) {
-          pill.className = 'inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-gradient-to-r from-red-600 to-orange-500 text-white shadow-xs tabular-nums';
-        } else if (state.currentStreak >= 5) {
-          pill.className = 'inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-orange-500 text-white tabular-nums';
-        } else {
-          pill.className = 'inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/70 text-orange-800 dark:text-orange-300 border border-orange-300/80 dark:border-orange-700/70 tabular-nums';
-        }
-        pill.textContent = `Combo ${state.currentStreak}x`;
-        if (animate) {
-          void pill.offsetWidth;
-          pill.classList.add('animate-combo-pop');
-        }
-      } else {
-        pill.classList.add('hidden');
-      }
-    }
-
     function renderSegmentedProgressBar() {
       const bar = document.getElementById('quiz-segmented-bar');
       if (!bar) return;
@@ -2880,9 +2871,9 @@ END.`;
         const isCurrent = idx === state.currentIndex;
         let color = 'bg-slate-200 dark:bg-arena-800';
         if (q.isAnswered) {
-          color = q.isCorrect ? 'bg-emerald-500' : 'bg-rose-500';
-        } else if (isCurrent) {
           color = 'bg-sage-500 dark:bg-sage-400';
+        } else if (isCurrent) {
+          color = 'bg-sage-300 dark:bg-sage-700';
         }
         const activeStyle = isCurrent ? 'ring-1 ring-sage-600 dark:ring-sage-300 scale-y-125' : 'opacity-90 hover:opacity-100';
         return `<button type="button" data-seg-index="${idx}" title="Soal ${idx + 1}" class="seg-btn h-full rounded-full transition-all ${color} ${activeStyle}"></button>`;
@@ -3009,7 +3000,6 @@ END.`;
       }
 
       updateLiveAutoNextChip();
-      updateStreakBadge(false);
       showScreen('quiz');
       startQuizTimer();
       state.questionEnteredPerf = performance.now();
@@ -3017,11 +3007,11 @@ END.`;
       renderQuestionGrid();
     }
 
-    function renderQuestion(transitionDirection = false, justAnswered = false) {
+    function renderQuestion(transitionDirection = false, justSelected = false) {
       const q = state.sessionQuestions[state.currentIndex];
       const total = state.sessionQuestions.length;
       const answeredCount = state.sessionQuestions.filter((item) => item.isAnswered).length;
-      const correctCount = state.sessionQuestions.filter((item) => item.isCorrect).length;
+      const remainingCount = total - answeredCount;
 
       const card = document.getElementById('question-card');
       if (card) {
@@ -3035,16 +3025,18 @@ END.`;
         }
       }
 
-      // HUD
+      // Neutral HUD (never reveals right/wrong until quiz is finished)
       document.getElementById('quiz-progress-label').textContent = `Soal ${state.currentIndex + 1} / ${total}`;
       document.getElementById('quiz-answered-badge').textContent = `${answeredCount}/${total} terjawab`;
-      document.getElementById('quiz-live-correct-badge').textContent = `${correctCount} benar`;
+      document.getElementById('quiz-remaining-badge').textContent = remainingCount === 0
+        ? 'Siap dikumpulkan'
+        : `${remainingCount} tersisa`;
       document.getElementById('question-original-num').textContent = `Nomor Asli #${q.id}`;
 
       const timeChip = document.getElementById('question-time-chip');
       if (timeChip) {
-        if (q.isAnswered && typeof q.timeSpentMs === 'number') {
-          timeChip.textContent = `Dijawab dalam ${formatShortSeconds(q.timeSpentMs)}`;
+        if (q.isAnswered && q.selectedOptionIndex !== null) {
+          timeChip.textContent = `Pilihan ${OPTION_LABELS[q.selectedOptionIndex]} tersimpan`;
           timeChip.classList.remove('hidden');
         } else {
           timeChip.classList.add('hidden');
@@ -3074,85 +3066,50 @@ END.`;
         mediaContainer.innerHTML = '';
       }
 
-      // Options
+      // Options (blind exam mode: only highlights chosen option in neutral blue; changeable until submit)
       const optionsContainer = document.getElementById('options-container');
       optionsContainer.innerHTML = q.displayOptions.map((opt, idx) => {
+        const isSelected = q.isAnswered && idx === q.selectedOptionIndex;
         let btnClasses = 'border-slate-200 dark:border-arena-700 bg-white dark:bg-arena-850/80 hover:border-sage-400 dark:hover:border-sage-500 hover:bg-sage-50/50 dark:hover:bg-arena-800 text-slate-800 dark:text-slate-100';
         let badgeClasses = 'bg-slate-100 dark:bg-arena-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-arena-700 kbd-chip';
         let motionClass = '';
 
-        if (q.isAnswered) {
-          if (opt.isCorrect) {
-            btnClasses = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-500';
-            badgeClasses = 'bg-emerald-500 text-white border border-emerald-500';
-            if (justAnswered && idx === q.selectedOptionIndex) motionClass = 'animate-opt-correct';
-          } else if (idx === q.selectedOptionIndex && !opt.isCorrect) {
-            btnClasses = 'border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-rose-950 dark:text-rose-100 ring-1 ring-rose-500';
-            badgeClasses = 'bg-rose-500 text-white border border-rose-500';
-            if (justAnswered) motionClass = 'animate-opt-wrong';
-          } else {
-            btnClasses = 'border-slate-200/70 dark:border-arena-800 bg-slate-50/50 dark:bg-arena-900/50 text-slate-400 dark:text-slate-500 opacity-75';
-            badgeClasses = 'bg-slate-100 dark:bg-arena-850 text-slate-400 dark:text-slate-500 border border-slate-200/60 dark:border-arena-800';
-          }
+        if (isSelected) {
+          btnClasses = 'border-sage-500 bg-sage-50 dark:bg-sage-900/45 text-sage-950 dark:text-white ring-1 ring-sage-500';
+          badgeClasses = 'bg-sage-500 text-white border border-sage-500';
+          if (justSelected) motionClass = 'animate-opt-correct';
         }
+
+        const selectedPill = isSelected
+          ? '<span class="ml-auto shrink-0 self-center text-[11px] font-bold px-2 py-0.5 rounded-full bg-sage-500/15 dark:bg-sage-400/20 text-sage-700 dark:text-sage-200">Dipilih</span>'
+          : '';
 
         return `
           <button
             type="button"
             data-option-index="${idx}"
-            ${q.isAnswered ? 'disabled' : ''}
-            class="option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition flex items-start gap-3.5 ${btnClasses} ${motionClass} ${q.isAnswered ? 'cursor-default' : 'cursor-pointer active:scale-[0.992]'}"
+            class="option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition flex items-start gap-3.5 cursor-pointer active:scale-[0.992] ${btnClasses} ${motionClass}"
           >
             <span class="w-7 h-7 rounded-lg font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 ${badgeClasses}">
               ${OPTION_LABELS[idx]}
             </span>
-            <span class="text-sm sm:text-base leading-snug pt-0.5">${escapeHtml(opt.text)}</span>
+            <span class="text-sm sm:text-base leading-snug pt-0.5 flex-1">${escapeHtml(opt.text)}</span>
+            ${selectedPill}
           </button>
         `;
       }).join('');
 
-      if (!q.isAnswered) {
-        optionsContainer.querySelectorAll('.option-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const selectedIdx = parseInt(btn.getAttribute('data-option-index'), 10);
-            handleSelectOption(selectedIdx);
-          });
+      optionsContainer.querySelectorAll('.option-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const selectedIdx = parseInt(btn.getAttribute('data-option-index'), 10);
+          handleSelectOption(selectedIdx);
         });
-      }
+      });
 
-      // Feedback box
-      const feedbackBox = document.getElementById('feedback-box');
-      const feedbackIcon = document.getElementById('feedback-icon');
-      const feedbackTitle = document.getElementById('feedback-title');
-      const feedbackDetail = document.getElementById('feedback-detail');
-      const feedbackComboTag = document.getElementById('feedback-combo-tag');
-
-      if (q.isAnswered) {
-        const correctOpt = q.displayOptions.find((o) => o.isCorrect);
-        const correctLabel = OPTION_LABELS[q.displayOptions.indexOf(correctOpt)];
-        feedbackBox.className = 'mt-5 rounded-2xl border overflow-hidden';
-
-        if (q.isCorrect) {
-          feedbackBox.classList.add('bg-emerald-50', 'dark:bg-emerald-950/50', 'border-emerald-200', 'dark:border-emerald-800/70', 'text-emerald-900', 'dark:text-emerald-100');
-          feedbackIcon.innerHTML = `<svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
-          feedbackTitle.textContent = 'Jawaban Benar!';
-          feedbackDetail.textContent = `Tepat sekali, jawabannya ${correctLabel}. ${correctOpt.text}`;
-
-          if (justAnswered && state.currentStreak >= 2) {
-            feedbackComboTag.textContent = `Combo ${state.currentStreak}x`;
-            feedbackComboTag.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-500 text-white';
-          } else {
-            feedbackComboTag.className = 'hidden';
-          }
-        } else {
-          feedbackBox.classList.add('bg-rose-50', 'dark:bg-rose-950/50', 'border-rose-200', 'dark:border-rose-800/70', 'text-rose-900', 'dark:text-rose-100');
-          feedbackIcon.innerHTML = `<svg class="w-5 h-5 text-rose-600 dark:text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>`;
-          feedbackTitle.textContent = 'Jawaban Kurang Tepat';
-          feedbackDetail.textContent = `Jawaban yang benar adalah ${correctLabel}. ${correctOpt.text}`;
-          feedbackComboTag.className = 'hidden';
-        }
-      } else {
-        feedbackBox.className = 'hidden mt-5 rounded-2xl border overflow-hidden';
+      // Keep feedback box hidden unless Mode Kilat auto-next bar is actively running
+      if (!state.autoNextTimeout) {
+        const feedbackBox = document.getElementById('feedback-box');
+        if (feedbackBox) feedbackBox.classList.add('hidden');
       }
 
       // Prev / Next / Finish buttons
@@ -3162,7 +3119,7 @@ END.`;
 
       btnPrev.disabled = state.currentIndex === 0;
       btnNext.textContent = state.currentIndex === total - 1
-        ? 'Lihat Hasil Akhir →'
+        ? 'Selesai & Lihat Hasil →'
         : 'Soal Berikutnya →';
 
       if (answeredCount === total && state.currentIndex !== total - 1) {
@@ -3175,29 +3132,22 @@ END.`;
     function handleSelectOption(selectedIdx) {
       flushPendingQuestionTransition();
       const q = state.sessionQuestions[state.currentIndex];
-      if (!q || q.isAnswered) return;
+      if (!q) return;
       if (selectedIdx < 0 || selectedIdx >= q.displayOptions.length) return;
 
+      const elapsedVisit = Math.max(100, Math.round(performance.now() - (state.questionEnteredPerf || state.quizStartPerf)));
       q.selectedOptionIndex = selectedIdx;
       q.isAnswered = true;
       q.isCorrect = q.displayOptions[selectedIdx].isCorrect;
-      q.timeSpentMs = Math.max(100, Math.round(performance.now() - (state.questionEnteredPerf || state.quizStartPerf)));
+      q.timeSpentMs = typeof q.timeSpentMs === 'number' ? q.timeSpentMs + elapsedVisit : elapsedVisit;
+      state.questionEnteredPerf = performance.now();
 
-      if (q.isCorrect) {
-        state.currentStreak++;
-        if (state.currentStreak > state.bestStreak) {
-          state.bestStreak = state.currentStreak;
-        }
-        SoundFX.correct(state.currentStreak);
-      } else {
-        state.currentStreak = 0;
-        SoundFX.wrong();
-      }
+      // Neutral selection tone — never reveals right/wrong mid-quiz
+      SoundFX.select();
 
-      updateStreakBadge(q.isCorrect);
       renderQuestion(false, true);
       renderQuestionGrid();
-      scheduleAutoNext(q.isCorrect);
+      scheduleAutoNext();
     }
 
     function renderQuestionGrid() {
@@ -3207,9 +3157,7 @@ END.`;
         let classes = 'bg-slate-100 dark:bg-arena-850 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-arena-800 border-transparent';
 
         if (q.isAnswered) {
-          classes = q.isCorrect
-            ? 'bg-emerald-500 text-white hover:bg-emerald-600 border-transparent'
-            : 'bg-rose-500 text-white hover:bg-rose-600 border-transparent';
+          classes = 'bg-sage-500 text-white hover:bg-sage-600 border-transparent';
         }
 
         if (isCurrent) {
@@ -3304,6 +3252,21 @@ END.`;
       state.isQuizActive = false;
       const durationMs = stopQuizTimer();
       state.lastDurationMs = durationMs;
+
+      // Grade all final answers & compute best consecutive streak ONLY when finishing
+      let runningStreak = 0;
+      let computedBestStreak = 0;
+      state.sessionQuestions.forEach((q) => {
+        const chosen = q.selectedOptionIndex !== null ? q.displayOptions[q.selectedOptionIndex] : null;
+        q.isCorrect = Boolean(chosen && chosen.isCorrect);
+        if (q.isCorrect) {
+          runningStreak++;
+          if (runningStreak > computedBestStreak) computedBestStreak = runningStreak;
+        } else {
+          runningStreak = 0;
+        }
+      });
+      state.bestStreak = computedBestStreak;
 
       const total = state.sessionQuestions.length;
       const correct = state.sessionQuestions.filter((q) => q.isCorrect).length;
