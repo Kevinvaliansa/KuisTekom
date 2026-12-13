@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/kuis_interaktif_teknik_kompilasi.html"
+    }
+  ]
+}
