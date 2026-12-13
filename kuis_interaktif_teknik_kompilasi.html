@@ -17,6 +17,8 @@
   </script>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- QR Code Generator CDN (with automatic image fallback) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -32,23 +34,23 @@
           },
           colors: {
             sage: {
-              50: '#f4f8f1',
-              100: '#e6f0df',
-              200: '#cfe2c3',
-              300: '#afd09b',
-              400: '#8bb870',
-              500: '#6c9c51',
-              600: '#537d3d',
-              700: '#416231',
-              800: '#354f29',
-              900: '#2c4123',
+              50: '#f0f6fe',
+              100: '#e0ecfd',
+              200: '#bed8fb',
+              300: '#8ebaf8',
+              400: '#5896f2',
+              500: '#2f74e8',
+              600: '#215cd4',
+              700: '#1c4ab5',
+              800: '#1c3e91',
+              900: '#1a3575',
             },
             arena: {
-              950: '#0b110d',
-              900: '#121a14',
-              850: '#17221a',
-              800: '#1f2e23',
-              700: '#2c4031',
+              950: '#070d19',
+              900: '#0d1526',
+              850: '#131e35',
+              800: '#1b2946',
+              700: '#26395e',
             }
           }
         }
@@ -62,21 +64,36 @@
       inherits: false;
     }
 
-    /* Engineering dot-grid canvas */
+    /* Engineering blueprint dot-grid canvas */
     .bg-arena {
-      background-color: #f4f8f1;
+      background-color: #f1f6fd;
       background-image:
-        radial-gradient(ellipse 75% 40% at 50% -8%, rgba(139, 184, 112, 0.22), transparent 70%),
-        radial-gradient(rgba(83, 125, 61, 0.13) 1px, transparent 1px);
+        radial-gradient(ellipse 75% 42% at 50% -8%, rgba(47, 116, 232, 0.16), transparent 70%),
+        radial-gradient(rgba(33, 92, 212, 0.13) 1px, transparent 1px);
       background-size: 100% 100%, 24px 24px;
     }
 
     .dark .bg-arena {
-      background-color: #0b110d;
+      background-color: #070d19;
       background-image:
-        radial-gradient(ellipse 75% 40% at 50% -8%, rgba(108, 156, 81, 0.16), transparent 70%),
-        radial-gradient(rgba(142, 193, 114, 0.09) 1px, transparent 1px);
+        radial-gradient(ellipse 75% 42% at 50% -8%, rgba(47, 116, 232, 0.2), transparent 70%),
+        radial-gradient(rgba(96, 165, 250, 0.1) 1px, transparent 1px);
       background-size: 100% 100%, 24px 24px;
+    }
+
+    @keyframes modalPopIn {
+      0% { opacity: 0; transform: scale(0.93) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-pop-in {
+      animation: modalPopIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .qr-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
     /* Fiery #1 Border Animations */
@@ -125,10 +142,55 @@
       }
     }
 
-    /* Interactive Micro-Animations */
+    /* Interactive Micro-Animations & Directional Transitions */
     @keyframes questionEnter {
-      0% { opacity: 0; transform: translateY(8px); }
-      100% { opacity: 1; transform: translateY(0); }
+      0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.99); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    @keyframes qExitNext {
+      0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      100% { opacity: 0; transform: translate3d(-38px, 0, 0) scale(0.98); }
+    }
+
+    @keyframes qEnterNext {
+      0% { opacity: 0; transform: translate3d(44px, 0, 0) scale(0.985); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    @keyframes qExitPrev {
+      0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      100% { opacity: 0; transform: translate3d(38px, 0, 0) scale(0.98); }
+    }
+
+    @keyframes qEnterPrev {
+      0% { opacity: 0; transform: translate3d(-44px, 0, 0) scale(0.985); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    @keyframes screenExitUp {
+      0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      100% { opacity: 0; transform: translate3d(0, -18px, 0) scale(0.985); }
+    }
+
+    @keyframes screenEnterNext {
+      0% { opacity: 0; transform: translate3d(28px, 0, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes screenEnterPrev {
+      0% { opacity: 0; transform: translate3d(-28px, 0, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes screenEnterResults {
+      0% { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.975); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    @keyframes resultCardRise {
+      0% { opacity: 0; transform: translate3d(0, 16px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
     @keyframes comboPop {
@@ -162,7 +224,54 @@
     }
 
     .animate-question-enter {
-      animation: questionEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: questionEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .q-exit-next {
+      animation: qExitNext 140ms cubic-bezier(0.4, 0, 1, 1) forwards;
+      pointer-events: none;
+    }
+
+    .q-enter-next {
+      animation: qEnterNext 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .q-exit-prev {
+      animation: qExitPrev 140ms cubic-bezier(0.4, 0, 1, 1) forwards;
+      pointer-events: none;
+    }
+
+    .q-enter-prev {
+      animation: qEnterPrev 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .screen-exit-up {
+      animation: screenExitUp 170ms cubic-bezier(0.4, 0, 1, 1) forwards;
+      pointer-events: none;
+    }
+
+    .screen-enter-next {
+      animation: screenEnterNext 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .screen-enter-prev {
+      animation: screenEnterPrev 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .screen-enter-results {
+      animation: screenEnterResults 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .screen-enter-results > :nth-child(1) {
+      animation: resultCardRise 340ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+    }
+
+    .screen-enter-results > :nth-child(2) {
+      animation: resultCardRise 360ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+    }
+
+    .screen-enter-results > :nth-child(3) {
+      animation: resultCardRise 380ms cubic-bezier(0.22, 1, 0.36, 1) 170ms both;
     }
 
     .animate-combo-pop {
@@ -327,10 +436,20 @@
       .flame-icon-animated,
       .fire-ember,
       .animate-question-enter,
+      .q-exit-next,
+      .q-enter-next,
+      .q-exit-prev,
+      .q-enter-prev,
+      .screen-exit-up,
+      .screen-enter-next,
+      .screen-enter-prev,
+      .screen-enter-results,
+      .screen-enter-results > *,
       .animate-combo-pop,
       .animate-opt-correct,
       .animate-opt-wrong,
       .auto-next-bar,
+      .modal-pop-in,
       .toast-visible {
         animation: none !important;
       }
@@ -354,11 +473,22 @@
     <!-- Header -->
     <header class="mb-6 sm:mb-7 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-sage-500 dark:bg-sage-600 text-white flex items-center justify-center shadow-sm shrink-0">
+        <button
+          id="btn-open-qr"
+          type="button"
+          title="Klik untuk tampilkan QR Code link kuis"
+          aria-label="Tampilkan QR Code untuk masuk ke kuis"
+          class="group relative w-11 h-11 rounded-2xl bg-gradient-to-br from-sage-500 to-sage-600 hover:from-sage-400 hover:to-sage-600 text-white flex items-center justify-center shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition shrink-0 focus:outline-none focus:ring-2 focus:ring-sage-400 focus:ring-offset-2 dark:focus:ring-offset-arena-950 cursor-pointer"
+        >
           <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
           </svg>
-        </div>
+          <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-md bg-white dark:bg-arena-900 text-sage-600 dark:text-sage-300 border border-sage-200 dark:border-arena-700 flex items-center justify-center shadow-xs group-hover:scale-110 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-2.5 h-2.5" aria-hidden="true">
+              <path d="M2 2h4v4H2V2zm1 1v2h2V3H3zm7-1h4v4h-4V2zm1 1v2h2V3h-2zM2 10h4v4H2v-4zm1 1v2h2v-2H3zm7-1h2v2h-2v-2zm2 2h2v2h-2v-2zm-2 1h1v1h-1v-1zm3-3h1v1h-1v-1z"/>
+            </svg>
+          </span>
+        </button>
         <div>
           <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Kuis Teknik Kompilasi</h1>
           <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">30 Soal Pilihan Ganda • Arena Kecepatan & Akurasi</p>
@@ -612,8 +742,9 @@
         </div>
       </div>
 
-      <!-- Question Card -->
-      <div id="question-card" class="bg-white dark:bg-arena-900 rounded-3xl shadow-sm border border-sage-200/80 dark:border-arena-700 p-5 sm:p-8">
+      <!-- Question Card Stage (prevents horizontal scrollbar during slide transitions) -->
+      <div id="question-stage" class="overflow-x-clip">
+      <div id="question-card" class="bg-white dark:bg-arena-900 rounded-3xl shadow-sm border border-sage-200/80 dark:border-arena-700 p-5 sm:p-8 will-change-transform">
         <div class="flex items-center justify-between gap-2 mb-3">
           <span id="question-original-num" class="text-xs font-semibold text-sage-700 dark:text-sage-300 bg-sage-50 dark:bg-arena-850 px-2.5 py-1 rounded-lg border border-sage-200/70 dark:border-arena-700">
             Nomor Asli #1
@@ -673,6 +804,7 @@
           <span class="inline-flex items-center gap-1.5"><kbd class="kbd-chip px-1.5 py-0.5 rounded bg-slate-100 dark:bg-arena-850 border border-slate-200 dark:border-arena-700 font-mono text-slate-600 dark:text-slate-300">Enter</kbd> Lanjut</span>
           <span class="inline-flex items-center gap-1.5"><kbd class="kbd-chip px-1.5 py-0.5 rounded bg-slate-100 dark:bg-arena-850 border border-slate-200 dark:border-arena-700 font-mono text-slate-600 dark:text-slate-300">← / →</kbd> Pindah soal</span>
         </div>
+      </div>
       </div>
 
       <!-- Question Grid Navigator -->
@@ -811,6 +943,55 @@
   <!-- Toast Notification -->
   <div id="app-toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-lg"></div>
 
+  <!-- QR Code Share Modal (triggered by clicking the Book icon) -->
+  <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="qr-modal-card" class="modal-pop-in bg-white dark:bg-arena-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-sage-200 dark:border-arena-700 text-center relative">
+      <button
+        id="btn-close-qr"
+        type="button"
+        aria-label="Tutup pop-up QR Code"
+        class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-slate-100 dark:bg-arena-850 hover:bg-slate-200 dark:hover:bg-arena-800 text-slate-500 dark:text-slate-300 flex items-center justify-center transition"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-sage-100 dark:bg-sage-900/50 text-sage-600 dark:text-sage-300 mb-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+        </svg>
+      </div>
+
+      <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Scan untuk Masuk Kuis</h3>
+      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Arahkan kamera HP ke QR Code di bawah untuk langsung buka kuis ini.</p>
+
+      <!-- Always-white quiet zone so cameras scan instantaneously in both light & dark mode -->
+      <div class="mt-5 mx-auto w-56 h-56 p-3.5 rounded-2xl bg-white border-2 border-sage-200 shadow-inner flex items-center justify-center">
+        <div id="qr-code-box" class="qr-svg-wrap w-full h-full flex items-center justify-center"></div>
+      </div>
+
+      <div id="qr-url-text" class="mt-4 px-3 py-2 rounded-xl bg-sage-50 dark:bg-arena-850 border border-sage-200/80 dark:border-arena-700 font-mono text-xs font-semibold text-sage-800 dark:text-sage-200 break-all select-all">
+        https://kuistekomhihu.vercel.app
+      </div>
+
+      <div class="mt-4 grid grid-cols-2 gap-2.5">
+        <button id="btn-copy-qr-url" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white font-semibold text-xs sm:text-sm transition shadow-xs">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          Salin Link
+        </button>
+        <button id="btn-download-qr" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-arena-850 hover:bg-slate-200 dark:hover:bg-arena-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-arena-700 font-semibold text-xs sm:text-sm transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Unduh QR
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Custom Confirmation Modal -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-arena-900 rounded-3xl max-w-sm w-full p-6 shadow-xl border border-sage-200 dark:border-arena-700">
@@ -877,33 +1058,33 @@ END.`;
               <!-- Nodes -->
               <g font-family="Inter, sans-serif" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="central">
                 <!-- Root -->
-                <circle cx="120" cy="24" r="13" fill="#e8f1e2" stroke="#7da861" stroke-width="1.5" />
-                <text x="120" y="24" fill="#34472a">S</text>
+                <circle cx="120" cy="24" r="13" fill="#e0ecfd" stroke="#2f74e8" stroke-width="1.5" />
+                <text x="120" y="24" fill="#1a3575">S</text>
                 <!-- L2 -->
-                <circle cx="70" cy="62" r="13" fill="#e8f1e2" stroke="#7da861" stroke-width="1.5" />
-                <text x="70" y="62" fill="#34472a">S</text>
-                <circle cx="145" cy="62" r="13" fill="#e8f1e2" stroke="#7da861" stroke-width="1.5" />
-                <text x="145" y="62" fill="#34472a">O</text>
-                <circle cx="195" cy="62" r="13" fill="#e8f1e2" stroke="#7da861" stroke-width="1.5" />
-                <text x="195" y="62" fill="#34472a">S</text>
+                <circle cx="70" cy="62" r="13" fill="#e0ecfd" stroke="#2f74e8" stroke-width="1.5" />
+                <text x="70" y="62" fill="#1a3575">S</text>
+                <circle cx="145" cy="62" r="13" fill="#e0ecfd" stroke="#2f74e8" stroke-width="1.5" />
+                <text x="145" y="62" fill="#1a3575">O</text>
+                <circle cx="195" cy="62" r="13" fill="#e0ecfd" stroke="#2f74e8" stroke-width="1.5" />
+                <text x="195" y="62" fill="#1a3575">S</text>
                 <!-- L3 -->
-                <circle cx="30" cy="108" r="12" fill="#e8f1e2" stroke="#7da861" stroke-width="1.5" />
-                <text x="30" y="108" fill="#34472a">S</text>
-                <circle cx="70" cy="108" r="12" fill="#e8f1e2" stroke="#7da861" stroke-width="1.5" />
-                <text x="70" y="108" fill="#34472a">O</text>
-                <circle cx="110" cy="108" r="12" fill="#e8f1e2" stroke="#7da861" stroke-width="1.5" />
-                <text x="110" y="108" fill="#34472a">S</text>
+                <circle cx="30" cy="108" r="12" fill="#e0ecfd" stroke="#2f74e8" stroke-width="1.5" />
+                <text x="30" y="108" fill="#1a3575">S</text>
+                <circle cx="70" cy="108" r="12" fill="#e0ecfd" stroke="#2f74e8" stroke-width="1.5" />
+                <text x="70" y="108" fill="#1a3575">O</text>
+                <circle cx="110" cy="108" r="12" fill="#e0ecfd" stroke="#2f74e8" stroke-width="1.5" />
+                <text x="110" y="108" fill="#1a3575">S</text>
                 <rect x="133" y="96" width="24" height="24" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4" />
                 <text x="145" y="108" fill="#92400e">+</text>
-                <circle cx="195" cy="108" r="12" fill="#e8f1e2" stroke="#7da861" stroke-width="1.5" />
-                <text x="195" y="108" fill="#34472a">A</text>
+                <circle cx="195" cy="108" r="12" fill="#e0ecfd" stroke="#2f74e8" stroke-width="1.5" />
+                <text x="195" y="108" fill="#1a3575">A</text>
                 <!-- L4 -->
-                <circle cx="30" cy="148" r="12" fill="#e8f1e2" stroke="#7da861" stroke-width="1.5" />
-                <text x="30" y="148" fill="#34472a">A</text>
+                <circle cx="30" cy="148" r="12" fill="#e0ecfd" stroke="#2f74e8" stroke-width="1.5" />
+                <text x="30" y="148" fill="#1a3575">A</text>
                 <rect x="58" y="136" width="24" height="24" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4" />
                 <text x="70" y="148" fill="#92400e">*</text>
-                <circle cx="110" cy="148" r="12" fill="#e8f1e2" stroke="#7da861" stroke-width="1.5" />
-                <text x="110" y="148" fill="#34472a">A</text>
+                <circle cx="110" cy="148" r="12" fill="#e0ecfd" stroke="#2f74e8" stroke-width="1.5" />
+                <text x="110" y="148" fill="#1a3575">A</text>
                 <rect x="183" y="136" width="24" height="24" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4" />
                 <text x="195" y="148" fill="#92400e">7</text>
                 <!-- L5 -->
@@ -945,35 +1126,35 @@ END.`;
               <!-- Nodes -->
               <g font-family="Inter, sans-serif" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="central">
                 <!-- Root -->
-                <circle cx="120" cy="24" r="13" fill="#e8f1e2" stroke="#7da861" stroke-width="1.5" />
-                <text x="120" y="24" fill="#34472a">S</text>
+                <circle cx="120" cy="24" r="13" fill="#e0ecfd" stroke="#2f74e8" stroke-width="1.5" />
+                <text x="120" y="24" fill="#1a3575">S</text>
                 <!-- L2 -->
-                <circle cx="45" cy="62" r="13" fill="#e8f1e2" stroke="#7da861" stroke-width="1.5" />
-                <text x="45" y="62" fill="#34472a">S</text>
-                <circle cx="95" cy="62" r="13" fill="#e8f1e2" stroke="#7da861" stroke-width="1.5" />
-                <text x="95" y="62" fill="#34472a">O</text>
-                <circle cx="170" cy="62" r="13" fill="#e8f1e2" stroke="#7da861" stroke-width="1.5" />
-                <text x="170" y="62" fill="#34472a">S</text>
+                <circle cx="45" cy="62" r="13" fill="#e0ecfd" stroke="#2f74e8" stroke-width="1.5" />
+                <text x="45" y="62" fill="#1a3575">S</text>
+                <circle cx="95" cy="62" r="13" fill="#e0ecfd" stroke="#2f74e8" stroke-width="1.5" />
+                <text x="95" y="62" fill="#1a3575">O</text>
+                <circle cx="170" cy="62" r="13" fill="#e0ecfd" stroke="#2f74e8" stroke-width="1.5" />
+                <text x="170" y="62" fill="#1a3575">S</text>
                 <!-- L3 -->
-                <circle cx="45" cy="108" r="12" fill="#e8f1e2" stroke="#7da861" stroke-width="1.5" />
-                <text x="45" y="108" fill="#34472a">A</text>
+                <circle cx="45" cy="108" r="12" fill="#e0ecfd" stroke="#2f74e8" stroke-width="1.5" />
+                <text x="45" y="108" fill="#1a3575">A</text>
                 <rect x="83" y="96" width="24" height="24" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4" />
                 <text x="95" y="108" fill="#92400e">*</text>
-                <circle cx="130" cy="108" r="12" fill="#e8f1e2" stroke="#7da861" stroke-width="1.5" />
-                <text x="130" y="108" fill="#34472a">S</text>
-                <circle cx="170" cy="108" r="12" fill="#e8f1e2" stroke="#7da861" stroke-width="1.5" />
-                <text x="170" y="108" fill="#34472a">O</text>
-                <circle cx="210" cy="108" r="12" fill="#e8f1e2" stroke="#7da861" stroke-width="1.5" />
-                <text x="210" y="108" fill="#34472a">S</text>
+                <circle cx="130" cy="108" r="12" fill="#e0ecfd" stroke="#2f74e8" stroke-width="1.5" />
+                <text x="130" y="108" fill="#1a3575">S</text>
+                <circle cx="170" cy="108" r="12" fill="#e0ecfd" stroke="#2f74e8" stroke-width="1.5" />
+                <text x="170" y="108" fill="#1a3575">O</text>
+                <circle cx="210" cy="108" r="12" fill="#e0ecfd" stroke="#2f74e8" stroke-width="1.5" />
+                <text x="210" y="108" fill="#1a3575">S</text>
                 <!-- L4 -->
                 <rect x="33" y="136" width="24" height="24" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4" />
                 <text x="45" y="148" fill="#92400e">2</text>
-                <circle cx="130" cy="148" r="12" fill="#e8f1e2" stroke="#7da861" stroke-width="1.5" />
-                <text x="130" y="148" fill="#34472a">A</text>
+                <circle cx="130" cy="148" r="12" fill="#e0ecfd" stroke="#2f74e8" stroke-width="1.5" />
+                <text x="130" y="148" fill="#1a3575">A</text>
                 <rect x="158" y="136" width="24" height="24" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4" />
                 <text x="170" y="148" fill="#92400e">+</text>
-                <circle cx="210" cy="148" r="12" fill="#e8f1e2" stroke="#7da861" stroke-width="1.5" />
-                <text x="210" y="148" fill="#34472a">A</text>
+                <circle cx="210" cy="148" r="12" fill="#e0ecfd" stroke="#2f74e8" stroke-width="1.5" />
+                <text x="210" y="148" fill="#1a3575">A</text>
                 <!-- L5 -->
                 <rect x="118" y="172" width="24" height="24" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4" />
                 <text x="130" y="184" fill="#92400e">3</text>
@@ -1259,6 +1440,9 @@ END.`;
       questionEnteredPerf: 0,
       timerInterval: null,
       autoNextTimeout: null,
+      questionTransitionTimer: null,
+      pendingQuestionIndex: null,
+      pendingQuestionDirection: null,
       lastDurationMs: 0,
       currentStreak: 0,
       bestStreak: 0,
@@ -1567,7 +1751,7 @@ END.`;
 
         const colors = isFireMode
           ? ['#dc2626', '#ea580c', '#f97316', '#fbbf24', '#fef08a']
-          : ['#6c9c51', '#10b981', '#fbbf24', '#8bb870', '#f97316'];
+          : ['#2f74e8', '#38bdf8', '#10b981', '#fbbf24', '#6366f1'];
 
         const count = isFireMode ? 90 : 55;
         const particles = Array.from({ length: count }, () => ({
@@ -1641,14 +1825,179 @@ END.`;
     const playerNameError = document.getElementById('player-name-error');
     const settingAutonext = document.getElementById('setting-autonext');
 
+    const DEFAULT_DEPLOYED_URL = 'https://kuistekomhihu.vercel.app';
+
     const confirmModal = document.getElementById('confirm-modal');
     const modalTitle = document.getElementById('modal-title');
     const modalMessage = document.getElementById('modal-message');
     const modalCancel = document.getElementById('modal-cancel');
     const modalConfirm = document.getElementById('modal-confirm');
 
+    const qrModal = document.getElementById('qr-modal');
+    const qrModalCard = document.getElementById('qr-modal-card');
+    const qrCodeBox = document.getElementById('qr-code-box');
+    const qrUrlText = document.getElementById('qr-url-text');
+
     let modalCallback = null;
     let toastTimer = null;
+    let lastQrInstance = null;
+    let lastQrUrl = DEFAULT_DEPLOYED_URL;
+
+    function getShareableQuizUrl() {
+      try {
+        const loc = window.location;
+        if (
+          loc &&
+          (loc.protocol === 'https:' || loc.protocol === 'http:') &&
+          loc.hostname &&
+          loc.hostname !== 'localhost' &&
+          loc.hostname !== '127.0.0.1'
+        ) {
+          const cleanPath = loc.pathname && loc.pathname !== '/' ? loc.pathname.replace(/\/+$/, '') : '';
+          return `${loc.origin}${cleanPath}`;
+        }
+      } catch (e) {}
+      return DEFAULT_DEPLOYED_URL;
+    }
+
+    function buildQrSvg(qr) {
+      const count = qr.getModuleCount();
+      const margin = 2;
+      const size = count + margin * 2;
+      const rects = [];
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            rects.push(`<rect x="${c + margin}" y="${r + margin}" width="1" height="1" rx="0.18" />`);
+          }
+        }
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="geometricPrecision" role="img" aria-label="QR Code menuju kuis"><rect width="${size}" height="${size}" fill="#ffffff"/><g fill="#0f172a">${rects.join('')}</g></svg>`;
+    }
+
+    function renderQrCode(url) {
+      lastQrUrl = url;
+      lastQrInstance = null;
+      if (qrUrlText) qrUrlText.textContent = url;
+      if (!qrCodeBox) return;
+
+      if (typeof window.qrcode === 'function') {
+        try {
+          const qr = window.qrcode(0, 'M');
+          qr.addData(url);
+          qr.make();
+          lastQrInstance = qr;
+          qrCodeBox.innerHTML = buildQrSvg(qr);
+          return;
+        } catch (e) {
+          // Jatuh ke fallback image
+        }
+      }
+
+      const encoded = encodeURIComponent(url);
+      qrCodeBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=12&color=0f172a&bgcolor=ffffff&data=${encoded}" alt="QR Code Kuis Teknik Kompilasi" class="w-full h-full object-contain rounded-lg" />`;
+    }
+
+    function openQrModal() {
+      cancelPendingAutoNext();
+      SoundFX.click();
+      renderQrCode(getShareableQuizUrl());
+      if (qrModal) {
+        qrModal.classList.remove('hidden');
+        if (qrModalCard) {
+          qrModalCard.classList.remove('modal-pop-in');
+          void qrModalCard.offsetWidth;
+          qrModalCard.classList.add('modal-pop-in');
+        }
+      }
+    }
+
+    function closeQrModal() {
+      if (qrModal) qrModal.classList.add('hidden');
+    }
+
+    async function copyQrUrl() {
+      const url = lastQrUrl || getShareableQuizUrl();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+          SoundFX.click();
+          showToast('Link kuis disalin!');
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        SoundFX.click();
+        showToast('Link kuis disalin!');
+      } catch (e) {
+        showToast('Gagal menyalin link otomatis.');
+      }
+    }
+
+    function downloadQrPng() {
+      const url = lastQrUrl || getShareableQuizUrl();
+      if (!lastQrInstance) {
+        window.open(`https://api.qrserver.com/v1/create-qr-code/?size=512x512&margin=16&color=0f172a&bgcolor=ffffff&data=${encodeURIComponent(url)}`, '_blank', 'noopener');
+        return;
+      }
+
+      try {
+        const qr = lastQrInstance;
+        const count = qr.getModuleCount();
+        const scale = Math.max(8, Math.floor(420 / count));
+        const pad = 44;
+        const qrPx = count * scale;
+        const width = qrPx + pad * 2;
+        const height = qrPx + pad * 2 + 44;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.fillStyle = '#0f172a';
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              ctx.fillRect(pad + c * scale, pad + r * scale, scale, scale);
+            }
+          }
+        }
+
+        ctx.fillStyle = '#1c4ab5';
+        ctx.font = 'bold 16px "Plus Jakarta Sans", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Kuis Teknik Kompilasi', width / 2, qrPx + pad + 26);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '500 13px "JetBrains Mono", monospace';
+        ctx.fillText(url.replace(/^https?:\/\//, ''), width / 2, qrPx + pad + 48);
+
+        const link = document.createElement('a');
+        link.download = 'qr-kuis-teknik-kompilasi.png';
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        SoundFX.click();
+        showToast('QR Code berhasil diunduh!');
+      } catch (e) {
+        showToast('Gagal mengunduh QR Code.');
+      }
+    }
 
     function showToast(message) {
       const toast = document.getElementById('app-toast');
@@ -2332,10 +2681,50 @@ END.`;
     // =========================================================================
     // 8. NAVIGATION & RADIO UI
     // =========================================================================
-    function showScreen(screenName) {
-      screenSettings.classList.add('hidden');
-      screenQuiz.classList.add('hidden');
-      screenResults.classList.add('hidden');
+    const SCREEN_ANIM_CLASSES = ['screen-exit-up', 'screen-enter-next', 'screen-enter-prev', 'screen-enter-results'];
+    const QUESTION_ANIM_CLASSES = ['animate-question-enter', 'q-exit-next', 'q-enter-next', 'q-exit-prev', 'q-enter-prev'];
+
+    function clearQuestionTransition() {
+      if (state.questionTransitionTimer) {
+        clearTimeout(state.questionTransitionTimer);
+        state.questionTransitionTimer = null;
+      }
+      state.pendingQuestionIndex = null;
+      state.pendingQuestionDirection = null;
+      const card = document.getElementById('question-card');
+      if (card) card.classList.remove(...QUESTION_ANIM_CLASSES);
+    }
+
+    function flushPendingQuestionTransition() {
+      if (state.pendingQuestionIndex === null) return false;
+      const targetIdx = state.pendingQuestionIndex;
+      const dir = state.pendingQuestionDirection || 'none';
+      clearQuestionTransition();
+      state.currentIndex = targetIdx;
+      const q = state.sessionQuestions[state.currentIndex];
+      if (q && !q.isAnswered) {
+        state.questionEnteredPerf = performance.now();
+      }
+      renderQuestion(dir);
+      renderQuestionGrid();
+      return true;
+    }
+
+    function applyScreenEnterAnimation(el, enterClass) {
+      if (!el) return;
+      el.classList.remove(...SCREEN_ANIM_CLASSES);
+      if (enterClass && !prefersReducedMotion()) {
+        void el.offsetWidth;
+        el.classList.add(enterClass);
+      }
+    }
+
+    function showScreen(screenName, transitionMode = 'auto') {
+      clearQuestionTransition();
+      [screenSettings, screenQuiz, screenResults].forEach((s) => {
+        s.classList.remove(...SCREEN_ANIM_CLASSES);
+        s.classList.add('hidden');
+      });
 
       if (screenName === 'settings') {
         stopQuizTimer();
@@ -2343,6 +2732,10 @@ END.`;
         screenSettings.classList.remove('hidden');
         headerActions.classList.add('hidden');
         state.isQuizActive = false;
+        applyScreenEnterAnimation(
+          screenSettings,
+          transitionMode === 'none' ? '' : 'screen-enter-prev'
+        );
         renderHistory();
         loadLeaderboard();
       } else if (screenName === 'quiz') {
@@ -2350,10 +2743,18 @@ END.`;
         screenQuiz.classList.remove('hidden');
         headerActions.classList.remove('hidden');
         state.isQuizActive = true;
+        applyScreenEnterAnimation(
+          screenQuiz,
+          transitionMode === 'none' ? '' : 'screen-enter-next'
+        );
       } else if (screenName === 'results') {
         screenResults.classList.remove('hidden');
         headerActions.classList.remove('hidden');
         state.isQuizActive = false;
+        applyScreenEnterAnimation(
+          screenResults,
+          transitionMode === 'none' ? '' : 'screen-enter-results'
+        );
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -2495,16 +2896,53 @@ END.`;
       });
     }
 
-    function goToQuestion(index) {
+    function goToQuestion(index, forcedDirection = null) {
       if (index < 0 || index >= state.sessionQuestions.length) return;
       cancelPendingAutoNext();
-      state.currentIndex = index;
-      const q = state.sessionQuestions[state.currentIndex];
-      if (!q.isAnswered) {
-        state.questionEnteredPerf = performance.now();
+
+      const fromIndex = state.pendingQuestionIndex !== null
+        ? state.pendingQuestionIndex
+        : state.currentIndex;
+
+      if (index === fromIndex && state.pendingQuestionIndex === null) return;
+
+      const direction = forcedDirection || (index > fromIndex ? 'next' : index < fromIndex ? 'prev' : 'none');
+      const card = document.getElementById('question-card');
+      const canAnimate = Boolean(card) && !prefersReducedMotion() && (direction === 'next' || direction === 'prev');
+
+      // If rapid navigation is happening mid-exit, jump cleanly without stacking exits
+      if (!canAnimate || state.pendingQuestionIndex !== null) {
+        clearQuestionTransition();
+        state.currentIndex = index;
+        const q = state.sessionQuestions[state.currentIndex];
+        if (!q.isAnswered) {
+          state.questionEnteredPerf = performance.now();
+        }
+        renderQuestion(direction);
+        renderQuestionGrid();
+        return;
       }
-      renderQuestion(true);
-      renderQuestionGrid();
+
+      state.pendingQuestionIndex = index;
+      state.pendingQuestionDirection = direction;
+      card.classList.remove(...QUESTION_ANIM_CLASSES);
+      void card.offsetWidth;
+      card.classList.add(direction === 'next' ? 'q-exit-next' : 'q-exit-prev');
+
+      state.questionTransitionTimer = setTimeout(() => {
+        state.questionTransitionTimer = null;
+        state.pendingQuestionIndex = null;
+        state.pendingQuestionDirection = null;
+        if (!state.isQuizActive) return;
+
+        state.currentIndex = index;
+        const q = state.sessionQuestions[state.currentIndex];
+        if (!q.isAnswered) {
+          state.questionEnteredPerf = performance.now();
+        }
+        renderQuestion(direction);
+        renderQuestionGrid();
+      }, 140);
     }
 
     function startQuiz(useCurrentSettings = false) {
@@ -2575,21 +3013,26 @@ END.`;
       showScreen('quiz');
       startQuizTimer();
       state.questionEnteredPerf = performance.now();
-      renderQuestion(true);
+      renderQuestion('none');
       renderQuestionGrid();
     }
 
-    function renderQuestion(animateCard = false, justAnswered = false) {
+    function renderQuestion(transitionDirection = false, justAnswered = false) {
       const q = state.sessionQuestions[state.currentIndex];
       const total = state.sessionQuestions.length;
       const answeredCount = state.sessionQuestions.filter((item) => item.isAnswered).length;
       const correctCount = state.sessionQuestions.filter((item) => item.isCorrect).length;
 
       const card = document.getElementById('question-card');
-      if (animateCard && card) {
-        card.classList.remove('animate-question-enter');
-        void card.offsetWidth;
-        card.classList.add('animate-question-enter');
+      if (card) {
+        card.classList.remove(...QUESTION_ANIM_CLASSES);
+        if (transitionDirection && !prefersReducedMotion()) {
+          let enterClass = 'animate-question-enter';
+          if (transitionDirection === 'next') enterClass = 'q-enter-next';
+          else if (transitionDirection === 'prev') enterClass = 'q-enter-prev';
+          void card.offsetWidth;
+          card.classList.add(enterClass);
+        }
       }
 
       // HUD
@@ -2730,6 +3173,7 @@ END.`;
     }
 
     function handleSelectOption(selectedIdx) {
+      flushPendingQuestionTransition();
       const q = state.sessionQuestions[state.currentIndex];
       if (!q || q.isAnswered) return;
       if (selectedIdx < 0 || selectedIdx >= q.displayOptions.length) return;
@@ -2792,10 +3236,11 @@ END.`;
 
     function handleNextOrFinish() {
       if (!state.isQuizActive) return;
+      flushPendingQuestionTransition();
       cancelPendingAutoNext();
       if (state.currentIndex < state.sessionQuestions.length - 1) {
         SoundFX.click();
-        goToQuestion(state.currentIndex + 1);
+        goToQuestion(state.currentIndex + 1, 'next');
       } else {
         const unanswered = state.sessionQuestions.filter((q) => !q.isAnswered).length;
         if (unanswered > 0) {
@@ -2854,6 +3299,9 @@ END.`;
     async function finishQuiz() {
       if (!state.isQuizActive) return;
 
+      flushPendingQuestionTransition();
+      // Lock active flag and freeze stopwatch immediately so exit transition never adds time
+      state.isQuizActive = false;
       const durationMs = stopQuizTimer();
       state.lastDurationMs = durationMs;
 
@@ -2901,6 +3349,15 @@ END.`;
 
       renderResultRankBanner(null, correct, durationMs);
       setReviewFilter('all');
+
+      // Smooth exit transition out of Quiz screen before revealing Results
+      if (!prefersReducedMotion() && !screenQuiz.classList.contains('hidden')) {
+        screenQuiz.classList.remove(...SCREEN_ANIM_CLASSES);
+        void screenQuiz.offsetWidth;
+        screenQuiz.classList.add('screen-exit-up');
+        await new Promise((resolve) => setTimeout(resolve, 175));
+      }
+
       showScreen('results');
       animateScoreRing(score100);
 
@@ -3131,12 +3588,16 @@ END.`;
       });
     });
 
-    document.getElementById('btn-prev-question').addEventListener('click', () => {
+    function handlePrevQuestion() {
+      if (!state.isQuizActive) return;
+      flushPendingQuestionTransition();
       if (state.currentIndex > 0) {
         SoundFX.click();
-        goToQuestion(state.currentIndex - 1);
+        goToQuestion(state.currentIndex - 1, 'prev');
       }
-    });
+    }
+
+    document.getElementById('btn-prev-question').addEventListener('click', handlePrevQuestion);
 
     document.getElementById('btn-next-question').addEventListener('click', handleNextOrFinish);
     document.getElementById('btn-finish-early').addEventListener('click', finishQuiz);
@@ -3173,8 +3634,25 @@ END.`;
       );
     });
 
+    document.getElementById('btn-open-qr').addEventListener('click', openQrModal);
+    document.getElementById('btn-close-qr').addEventListener('click', () => {
+      SoundFX.click();
+      closeQrModal();
+    });
+    qrModal.addEventListener('click', (e) => {
+      if (e.target === qrModal) closeQrModal();
+    });
+    document.getElementById('btn-copy-qr-url').addEventListener('click', copyQrUrl);
+    document.getElementById('btn-download-qr').addEventListener('click', downloadQrPng);
+
     // Global Keyboard Shortcuts (Speedrun friendly)
     document.addEventListener('keydown', (e) => {
+      const qrOpen = qrModal && !qrModal.classList.contains('hidden');
+      if (qrOpen) {
+        if (e.key === 'Escape') closeQrModal();
+        return;
+      }
+
       const modalOpen = !confirmModal.classList.contains('hidden');
       if (modalOpen) {
         if (e.key === 'Escape') hideConfirmModal();
@@ -3196,11 +3674,8 @@ END.`;
         e.preventDefault();
         handleNextOrFinish();
       } else if (e.key === 'ArrowLeft') {
-        if (state.currentIndex > 0) {
-          e.preventDefault();
-          SoundFX.click();
-          goToQuestion(state.currentIndex - 1);
-        }
+        e.preventDefault();
+        handlePrevQuestion();
       }
     });
 
