@@ -4,32 +4,51 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kuis Interaktif Teknik Kompilasi</title>
+  <!-- Early theme hydration to prevent flash -->
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('kuis_teknik_kompilasi_theme_v1');
+        if (savedTheme === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
           },
           colors: {
             sage: {
-              50: '#f5f9f2',
-              100: '#e8f1e2',
-              200: '#d2e4c7',
-              300: '#b5d3a3',
-              400: '#9dc183',
-              500: '#7da861',
-              600: '#62884a',
-              700: '#4c6a3b',
-              800: '#3e5531',
-              900: '#34472a',
+              50: '#f4f8f1',
+              100: '#e6f0df',
+              200: '#cfe2c3',
+              300: '#afd09b',
+              400: '#8bb870',
+              500: '#6c9c51',
+              600: '#537d3d',
+              700: '#416231',
+              800: '#354f29',
+              900: '#2c4123',
+            },
+            arena: {
+              950: '#0b110d',
+              900: '#121a14',
+              850: '#17221a',
+              800: '#1f2e23',
+              700: '#2c4031',
             }
           }
         }
@@ -43,6 +62,24 @@
       inherits: false;
     }
 
+    /* Engineering dot-grid canvas */
+    .bg-arena {
+      background-color: #f4f8f1;
+      background-image:
+        radial-gradient(ellipse 75% 40% at 50% -8%, rgba(139, 184, 112, 0.22), transparent 70%),
+        radial-gradient(rgba(83, 125, 61, 0.13) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px;
+    }
+
+    .dark .bg-arena {
+      background-color: #0b110d;
+      background-image:
+        radial-gradient(ellipse 75% 40% at 50% -8%, rgba(108, 156, 81, 0.16), transparent 70%),
+        radial-gradient(rgba(142, 193, 114, 0.09) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px;
+    }
+
+    /* Fiery #1 Border Animations */
     @keyframes fireSpin {
       0% { --fire-angle: 0deg; }
       100% { --fire-angle: 360deg; }
@@ -55,32 +92,23 @@
     }
 
     @keyframes fireHaloPulse {
-      0% {
-        opacity: 0.62;
-        transform: scale(0.992);
-      }
-      50% {
-        opacity: 0.92;
-        transform: scale(1.008);
-      }
-      100% {
-        opacity: 0.72;
-        transform: scale(1);
-      }
+      0% { opacity: 0.65; transform: scale(0.992); }
+      50% { opacity: 0.96; transform: scale(1.01); }
+      100% { opacity: 0.72; transform: scale(1); }
     }
 
     @keyframes flameFlicker {
       0%, 100% {
         transform: scale(1) rotate(-2deg);
-        filter: drop-shadow(0 0 4px rgba(251, 146, 60, 0.85));
+        filter: drop-shadow(0 0 4px rgba(251, 146, 60, 0.9));
       }
       35% {
-        transform: scale(1.08, 1.13) rotate(2deg);
-        filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.95));
+        transform: scale(1.09, 1.15) rotate(2deg);
+        filter: drop-shadow(0 0 9px rgba(250, 204, 21, 1));
       }
       70% {
-        transform: scale(0.96, 1.05) rotate(-1deg);
-        filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.85));
+        transform: scale(0.95, 1.06) rotate(-1deg);
+        filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.9));
       }
     }
 
@@ -89,22 +117,79 @@
         transform: translate3d(0, 2px, 0) scale(0.6);
         opacity: 0;
       }
-      18% {
-        opacity: 1;
-      }
-      70% {
-        opacity: 0.85;
-      }
+      18% { opacity: 1; }
+      72% { opacity: 0.85; }
       100% {
-        transform: translate3d(var(--drift, 4px), -22px, 0) scale(0.15);
+        transform: translate3d(var(--drift, 4px), -26px, 0) scale(0.15);
         opacity: 0;
       }
+    }
+
+    /* Interactive Micro-Animations */
+    @keyframes questionEnter {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes comboPop {
+      0% { transform: scale(0.75); }
+      55% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes optCorrectPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.016); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes optWrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      45% { transform: translateX(5px); }
+      70% { transform: translateX(-3px); }
+      88% { transform: translateX(2px); }
+    }
+
+    @keyframes autoNextShrink {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    .animate-question-enter {
+      animation: questionEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .animate-combo-pop {
+      animation: comboPop 300ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    .animate-opt-correct {
+      animation: optCorrectPop 280ms ease-out;
+    }
+
+    .animate-opt-wrong {
+      animation: optWrongShake 300ms ease-in-out;
+    }
+
+    .auto-next-bar {
+      transform-origin: left center;
+      animation: autoNextShrink var(--autonext-ms, 900ms) linear forwards;
+    }
+
+    .toast-visible {
+      animation: toastIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .rank-one-fire {
       position: relative;
       padding: 3px;
-      border-radius: 1.25rem;
+      border-radius: 1.35rem;
       background: linear-gradient(120deg, #b91c1c, #ea580c, #f97316, #facc15, #fef08a, #f97316, #dc2626);
       background-size: 240% 240%;
       animation: fireShiftFallback 3.2s ease infinite;
@@ -116,9 +201,9 @@
         background: conic-gradient(
           from var(--fire-angle),
           #9a3412 0deg,
-          #dc2626 38deg,
-          #f97316 86deg,
-          #fbbf24 128deg,
+          #dc2626 36deg,
+          #f97316 84deg,
+          #fbbf24 126deg,
           #fef9c3 148deg,
           #facc15 170deg,
           #ea580c 220deg,
@@ -127,27 +212,32 @@
           #9a3412 360deg
         );
         background-size: auto;
-        animation: fireSpin 2.8s linear infinite;
+        animation: fireSpin 2.6s linear infinite;
       }
     }
 
     .rank-one-fire::before {
       content: '';
       position: absolute;
-      inset: -3px;
+      inset: -4px;
       border-radius: inherit;
       background: conic-gradient(
         from var(--fire-angle),
-        rgba(220, 38, 38, 0.72),
-        rgba(249, 115, 22, 0.88),
-        rgba(250, 204, 21, 0.95),
-        rgba(234, 88, 12, 0.8),
-        rgba(185, 28, 28, 0.72)
+        rgba(220, 38, 38, 0.78),
+        rgba(249, 115, 22, 0.92),
+        rgba(250, 204, 21, 0.98),
+        rgba(234, 88, 12, 0.84),
+        rgba(185, 28, 28, 0.76)
       );
-      filter: blur(11px);
+      filter: blur(13px);
       z-index: -1;
       pointer-events: none;
-      animation: fireSpin 2.8s linear infinite, fireHaloPulse 1.6s ease-in-out infinite;
+      animation: fireSpin 2.6s linear infinite, fireHaloPulse 1.55s ease-in-out infinite;
+    }
+
+    .dark .rank-one-fire::before {
+      filter: blur(16px);
+      opacity: 0.95;
     }
 
     .rank-one-fire::after {
@@ -156,33 +246,40 @@
       inset: 0;
       border-radius: inherit;
       background: radial-gradient(
-        80% 55% at 50% 0%,
-        rgba(254, 240, 138, 0.75) 0%,
-        rgba(251, 146, 60, 0.32) 45%,
-        transparent 75%
+        82% 56% at 50% 0%,
+        rgba(254, 240, 138, 0.8) 0%,
+        rgba(251, 146, 60, 0.34) 46%,
+        transparent 76%
       );
       z-index: 1;
       pointer-events: none;
-      animation: fireHaloPulse 1.3s ease-in-out infinite reverse;
+      animation: fireHaloPulse 1.25s ease-in-out infinite reverse;
     }
 
     .rank-one-inner {
       position: relative;
       z-index: 2;
-      border-radius: calc(1.25rem - 3px);
+      border-radius: calc(1.35rem - 3px);
       background: linear-gradient(135deg, #fffdf9 0%, #fff7ed 58%, #ffedd5 100%);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.95),
-        inset 0 0 22px rgba(249, 115, 22, 0.12);
+        inset 0 0 24px rgba(249, 115, 22, 0.14);
+    }
+
+    .dark .rank-one-inner {
+      background: linear-gradient(140deg, #21140c 0%, #2d170a 56%, #1c1009 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(254, 215, 170, 0.16),
+        inset 0 0 28px rgba(249, 115, 22, 0.22);
     }
 
     .rank-one-badge {
       background: linear-gradient(145deg, #b91c1c 0%, #ea580c 48%, #f59e0b 100%);
-      box-shadow: 0 4px 12px -2px rgba(234, 88, 12, 0.55);
+      box-shadow: 0 4px 14px -2px rgba(234, 88, 12, 0.65);
     }
 
     .flame-icon-animated {
-      animation: flameFlicker 1.35s ease-in-out infinite;
+      animation: flameFlicker 1.3s ease-in-out infinite;
       transform-origin: center bottom;
     }
 
@@ -201,14 +298,26 @@
       height: 4px;
       border-radius: 9999px;
       background: #fef08a;
-      box-shadow: 0 0 6px 1.5px rgba(249, 115, 22, 0.92);
+      box-shadow: 0 0 7px 1.5px rgba(249, 115, 22, 0.95);
       animation: emberRise var(--dur, 1.9s) ease-out infinite;
       animation-delay: var(--delay, 0s);
       opacity: 0;
     }
 
+    .kbd-chip {
+      box-shadow: inset 0 -1.5px 0 rgba(15, 23, 42, 0.14);
+    }
+
+    .dark .kbd-chip {
+      box-shadow: inset 0 -1.5px 0 rgba(0, 0, 0, 0.45);
+    }
+
     .tabular-nums {
       font-variant-numeric: tabular-nums;
+    }
+
+    .ring-progress-circle {
+      transition: stroke-dashoffset 850ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -216,95 +325,136 @@
       .rank-one-fire::before,
       .rank-one-fire::after,
       .flame-icon-animated,
-      .fire-ember {
+      .fire-ember,
+      .animate-question-enter,
+      .animate-combo-pop,
+      .animate-opt-correct,
+      .animate-opt-wrong,
+      .auto-next-bar,
+      .toast-visible {
         animation: none !important;
       }
       .fire-ember {
         display: none;
       }
+      .ring-progress-circle {
+        transition: none !important;
+      }
     }
   </style>
 </head>
-<body class="bg-sage-50 text-slate-800 font-sans min-h-screen antialiased selection:bg-sage-200 selection:text-sage-900">
+<body class="bg-arena text-slate-800 dark:text-slate-100 font-sans min-h-screen antialiased selection:bg-sage-200 selection:text-sage-900 dark:selection:bg-sage-700 dark:selection:text-white transition-colors duration-200">
+
+  <!-- Celebration Particle Canvas -->
+  <canvas id="celebration-canvas" class="hidden fixed inset-0 pointer-events-none z-40" aria-hidden="true"></canvas>
 
   <!-- Main Container -->
-  <div class="max-w-4xl mx-auto px-4 py-6 sm:py-10">
+  <div class="max-w-4xl mx-auto px-4 py-5 sm:py-9">
 
     <!-- Header -->
-    <header class="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <header class="mb-6 sm:mb-7 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-sage-400 text-white flex items-center justify-center shadow-sm shrink-0">
+        <div class="w-11 h-11 rounded-2xl bg-sage-500 dark:bg-sage-600 text-white flex items-center justify-center shadow-sm shrink-0">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
           </svg>
         </div>
         <div>
-          <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Kuis Teknik Kompilasi</h1>
-          <p class="text-xs sm:text-sm text-slate-500">30 Soal Pilihan Ganda • Latihan Interaktif</p>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Kuis Teknik Kompilasi</h1>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">30 Soal Pilihan Ganda • Arena Kecepatan & Akurasi</p>
         </div>
       </div>
-      <div id="header-actions" class="hidden">
-        <button id="btn-back-settings" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-sage-200 text-sage-800 hover:bg-sage-100 text-sm font-medium transition shadow-sm">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          Ulangi / Pengaturan
+
+      <!-- Header Utility Controls -->
+      <div class="flex items-center gap-2 ml-auto">
+        <button
+          id="btn-toggle-sound"
+          type="button"
+          title="Aktifkan / Matikan Efek Suara"
+          aria-label="Aktifkan atau matikan efek suara"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-arena-850 border border-sage-200 dark:border-arena-700 text-slate-700 dark:text-slate-200 hover:bg-sage-50 dark:hover:bg-arena-800 text-xs font-semibold transition shadow-xs"
+        >
+          <span id="sound-icon"></span>
+          <span id="sound-label" class="hidden sm:inline">Suara</span>
         </button>
+
+        <button
+          id="btn-toggle-theme"
+          type="button"
+          title="Ganti Tema Terang / Gelap"
+          aria-label="Ganti tema terang atau gelap"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-arena-850 border border-sage-200 dark:border-arena-700 text-slate-700 dark:text-slate-200 hover:bg-sage-50 dark:hover:bg-arena-800 text-xs font-semibold transition shadow-xs"
+        >
+          <span id="theme-icon"></span>
+          <span id="theme-label" class="hidden sm:inline">Gelap</span>
+        </button>
+
+        <div id="header-actions" class="hidden">
+          <button id="btn-back-settings" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-arena-850 border border-sage-200 dark:border-arena-700 text-sage-800 dark:text-sage-200 hover:bg-sage-50 dark:hover:bg-arena-800 text-xs sm:text-sm font-semibold transition shadow-xs">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Pengaturan</span>
+          </button>
+        </div>
       </div>
     </header>
 
     <!-- ==================== SCREEN 1: SETTINGS ==================== -->
     <section id="screen-settings" class="space-y-6">
-      <div class="bg-white rounded-3xl shadow-sm border border-sage-200/80 p-5 sm:p-8">
-        <div class="mb-6">
-          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Pengaturan Kuis</h2>
-          <p class="text-sm text-slate-500 mt-1">Isi nama panggilan dan atur urutan soal sebelum memulai latihan.</p>
+      <div class="bg-white dark:bg-arena-900 rounded-3xl shadow-sm border border-sage-200/80 dark:border-arena-700 p-5 sm:p-8">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Siap Bertanding?</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Jawab sebanyak mungkin dengan waktu tercepat untuk merebut border api #1.</p>
+          </div>
+          <div id="personal-best-chip" class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sage-50 dark:bg-arena-850 border border-sage-200 dark:border-arena-700 text-xs font-semibold text-sage-800 dark:text-sage-200"></div>
         </div>
 
         <div class="space-y-6">
           <!-- Nama Pemain -->
           <div>
-            <label for="player-name-input" class="block text-sm font-semibold text-slate-700 mb-2">Nama Pemain (untuk Papan Peringkat)</label>
+            <label for="player-name-input" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">Nama Pemain</label>
             <input
               id="player-name-input"
               type="text"
               maxlength="30"
               autocomplete="nickname"
               placeholder="Contoh: Kevin, Andi_TI, Rina..."
-              class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 text-sm sm:text-base font-medium focus:outline-none focus:border-sage-400 focus:bg-white transition"
+              class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 dark:border-arena-700 bg-slate-50/60 dark:bg-arena-850 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm sm:text-base font-medium focus:outline-none focus:border-sage-500 dark:focus:border-sage-400 focus:bg-white dark:focus:bg-arena-900 transition"
             />
-            <p id="player-name-error" class="hidden text-xs font-medium text-rose-600 mt-1.5">
+            <p id="player-name-error" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400 mt-1.5">
               Isi nama panggilan minimal 2 karakter supaya nilaimu bisa dicatat di papan peringkat.
             </p>
           </div>
 
           <!-- Urutan Soal -->
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-3">1. Urutan Soal</label>
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2.5">Urutan Soal</label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label class="cursor-pointer">
                 <input type="radio" name="questionOrder" value="sequential" class="peer sr-only" checked />
-                <div class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 peer-checked:border-sage-400 peer-checked:bg-sage-50 transition flex items-start gap-3">
-                  <div class="w-5 h-5 mt-0.5 rounded-full border-2 border-slate-300 peer-checked:border-sage-500 flex items-center justify-center shrink-0">
-                    <div class="w-2.5 h-2.5 rounded-full bg-sage-500 hidden"></div>
+                <div class="p-4 rounded-2xl border-2 border-slate-200 dark:border-arena-700 bg-slate-50/50 dark:bg-arena-850/70 peer-checked:border-sage-500 dark:peer-checked:border-sage-400 peer-checked:bg-sage-50 dark:peer-checked:bg-sage-900/35 transition flex items-start gap-3">
+                  <div class="radio-ring w-5 h-5 mt-0.5 rounded-full border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center shrink-0">
+                    <div class="radio-dot w-2.5 h-2.5 rounded-full bg-sage-500 dark:bg-sage-400 hidden"></div>
                   </div>
                   <div>
-                    <div class="font-semibold text-slate-900 text-sm sm:text-base">Berurut (1 - 30)</div>
-                    <div class="text-xs text-slate-500 mt-0.5">Soal ditampilkan sesuai nomor asli dari 1 hingga 30.</div>
+                    <div class="font-semibold text-slate-900 dark:text-white text-sm sm:text-base">Berurut (1 - 30)</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Soal ditampilkan sesuai nomor asli dari 1 hingga 30.</div>
                   </div>
                 </div>
               </label>
 
               <label class="cursor-pointer">
                 <input type="radio" name="questionOrder" value="random" class="peer sr-only" />
-                <div class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 peer-checked:border-sage-400 peer-checked:bg-sage-50 transition flex items-start gap-3">
-                  <div class="w-5 h-5 mt-0.5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0">
-                    <div class="w-2.5 h-2.5 rounded-full bg-sage-500 hidden"></div>
+                <div class="p-4 rounded-2xl border-2 border-slate-200 dark:border-arena-700 bg-slate-50/50 dark:bg-arena-850/70 peer-checked:border-sage-500 dark:peer-checked:border-sage-400 peer-checked:bg-sage-50 dark:peer-checked:bg-sage-900/35 transition flex items-start gap-3">
+                  <div class="radio-ring w-5 h-5 mt-0.5 rounded-full border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center shrink-0">
+                    <div class="radio-dot w-2.5 h-2.5 rounded-full bg-sage-500 dark:bg-sage-400 hidden"></div>
                   </div>
                   <div>
-                    <div class="font-semibold text-slate-900 text-sm sm:text-base">Acak</div>
-                    <div class="text-xs text-slate-500 mt-0.5">Urutan 30 soal diacak setiap kali memulai kuis.</div>
+                    <div class="font-semibold text-slate-900 dark:text-white text-sm sm:text-base">Acak</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Urutan 30 soal diacak setiap kali memulai kuis.</div>
                   </div>
                 </div>
               </label>
@@ -313,98 +463,108 @@
 
           <!-- Urutan Pilihan Jawaban -->
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-3">2. Urutan Pilihan Jawaban</label>
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2.5">Urutan Pilihan Jawaban</label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label class="cursor-pointer">
                 <input type="radio" name="optionOrder" value="original" class="peer sr-only" checked />
-                <div class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 peer-checked:border-sage-400 peer-checked:bg-sage-50 transition flex items-start gap-3">
-                  <div class="w-5 h-5 mt-0.5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0">
-                    <div class="w-2.5 h-2.5 rounded-full bg-sage-500 hidden"></div>
+                <div class="p-4 rounded-2xl border-2 border-slate-200 dark:border-arena-700 bg-slate-50/50 dark:bg-arena-850/70 peer-checked:border-sage-500 dark:peer-checked:border-sage-400 peer-checked:bg-sage-50 dark:peer-checked:bg-sage-900/35 transition flex items-start gap-3">
+                  <div class="radio-ring w-5 h-5 mt-0.5 rounded-full border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center shrink-0">
+                    <div class="radio-dot w-2.5 h-2.5 rounded-full bg-sage-500 dark:bg-sage-400 hidden"></div>
                   </div>
                   <div>
-                    <div class="font-semibold text-slate-900 text-sm sm:text-base">Sama (Urutan Asli)</div>
-                    <div class="text-xs text-slate-500 mt-0.5">Pilihan A, B, C, D tetap sesuai urutan soal asli.</div>
+                    <div class="font-semibold text-slate-900 dark:text-white text-sm sm:text-base">Sama (Urutan Asli)</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Pilihan A, B, C, D tetap sesuai urutan soal asli.</div>
                   </div>
                 </div>
               </label>
 
               <label class="cursor-pointer">
                 <input type="radio" name="optionOrder" value="random" class="peer sr-only" />
-                <div class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 peer-checked:border-sage-400 peer-checked:bg-sage-50 transition flex items-start gap-3">
-                  <div class="w-5 h-5 mt-0.5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0">
-                    <div class="w-2.5 h-2.5 rounded-full bg-sage-500 hidden"></div>
+                <div class="p-4 rounded-2xl border-2 border-slate-200 dark:border-arena-700 bg-slate-50/50 dark:bg-arena-850/70 peer-checked:border-sage-500 dark:peer-checked:border-sage-400 peer-checked:bg-sage-50 dark:peer-checked:bg-sage-900/35 transition flex items-start gap-3">
+                  <div class="radio-ring w-5 h-5 mt-0.5 rounded-full border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center shrink-0">
+                    <div class="radio-dot w-2.5 h-2.5 rounded-full bg-sage-500 dark:bg-sage-400 hidden"></div>
                   </div>
                   <div>
-                    <div class="font-semibold text-slate-900 text-sm sm:text-base">Acak</div>
-                    <div class="text-xs text-slate-500 mt-0.5">Posisi pilihan jawaban diacak agar melatih pemahaman.</div>
+                    <div class="font-semibold text-slate-900 dark:text-white text-sm sm:text-base">Acak</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Posisi pilihan jawaban diacak agar melatih pemahaman.</div>
                   </div>
                 </div>
               </label>
             </div>
           </div>
 
+          <!-- Auto-Next Speedrun Toggle -->
+          <div class="flex items-center justify-between gap-4 p-4 rounded-2xl border border-sage-200/80 dark:border-arena-700 bg-sage-50/60 dark:bg-arena-850/80">
+            <div>
+              <div class="font-semibold text-slate-900 dark:text-white text-sm">Auto-Lanjut (Mode Kilat)</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Otomatis pindah ke soal berikutnya setelah menjawab — cocok untuk mengejar rekor waktu.</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="setting-autonext" type="checkbox" class="sr-only peer" />
+              <div class="w-11 h-6 rounded-full bg-slate-300 dark:bg-arena-700 peer-checked:bg-sage-500 transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5 shadow-inner"></div>
+            </label>
+          </div>
+
           <!-- Start Button -->
-          <div class="pt-2">
-            <button id="btn-start-quiz" type="button" class="w-full py-3.5 px-6 rounded-2xl bg-sage-400 hover:bg-sage-500 active:scale-[0.99] text-white font-semibold text-base shadow-sm transition flex items-center justify-center gap-2">
-              <span>Mulai Kuis</span>
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-              </svg>
+          <div class="pt-1">
+            <button id="btn-start-quiz" type="button" class="w-full py-3.5 px-6 rounded-2xl bg-sage-500 hover:bg-sage-600 dark:bg-sage-500 dark:hover:bg-sage-400 active:scale-[0.99] text-white font-bold text-base shadow-sm transition flex items-center justify-center gap-2.5">
+              <span>Mulai Kuis Sekarang</span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-white/20 text-[11px] font-mono font-semibold">Enter</span>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Papan Peringkat (Leaderboard) -->
-      <div id="leaderboard-settings-card" class="bg-white rounded-3xl shadow-sm border border-sage-200/80 p-5 sm:p-7">
+      <!-- Papan Peringkat (Leaderboard + Top 3 Podium) -->
+      <div id="leaderboard-settings-card" class="bg-white dark:bg-arena-900 rounded-3xl shadow-sm border border-sage-200/80 dark:border-arena-700 p-5 sm:p-7">
         <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h3 class="text-base sm:text-lg font-bold text-slate-900">Papan Peringkat</h3>
-              <span id="leaderboard-storage-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Papan Peringkat</h3>
+              <span id="leaderboard-storage-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-arena-800 text-slate-600 dark:text-slate-300">
                 <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
                 Memuat...
               </span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5">Benar terbanyak di atas; jika seri, waktu tercepat menang.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Benar terbanyak di atas; jika seri, waktu tercepat menang.</p>
           </div>
           <div class="flex items-center gap-2">
-            <button id="btn-refresh-leaderboard" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium text-sage-700 hover:text-sage-900 hover:bg-sage-50 px-3 py-1.5 rounded-lg border border-sage-200 transition">
+            <button id="btn-refresh-leaderboard" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-sage-700 dark:text-sage-300 hover:bg-sage-50 dark:hover:bg-arena-800 px-3 py-1.5 rounded-xl border border-sage-200 dark:border-arena-700 transition">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
               Muat Ulang
             </button>
-            <button id="btn-clear-local-leaderboard" type="button" class="hidden text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition">
+            <button id="btn-clear-local-leaderboard" type="button" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 px-2.5 py-1.5 rounded-xl transition">
               Reset Lokal
             </button>
           </div>
         </div>
 
         <!-- Mode Filter -->
-        <div class="inline-flex rounded-xl bg-slate-100 p-1 mb-4">
-          <button type="button" data-lb-filter="all" class="lb-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">
+        <div class="inline-flex rounded-xl bg-slate-100 dark:bg-arena-850 p-1 mb-5">
+          <button type="button" data-lb-filter="all" class="lb-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-arena-700 text-slate-900 dark:text-white shadow-sm transition">
             Semua Mode
           </button>
-          <button type="button" data-lb-filter="random" class="lb-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+          <button type="button" data-lb-filter="random" class="lb-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
             Soal Acak
           </button>
-          <button type="button" data-lb-filter="sequential" class="lb-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+          <button type="button" data-lb-filter="sequential" class="lb-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
             Soal Berurut
           </button>
         </div>
 
-        <div id="leaderboard-settings-list" class="space-y-3 pt-2 pb-1"></div>
+        <div id="leaderboard-settings-list" class="space-y-4 pt-1 pb-1"></div>
       </div>
 
       <!-- Riwayat Percobaan -->
-      <div id="history-card" class="hidden bg-white rounded-3xl shadow-sm border border-sage-200/80 p-5 sm:p-7">
+      <div id="history-card" class="hidden bg-white dark:bg-arena-900 rounded-3xl shadow-sm border border-sage-200/80 dark:border-arena-700 p-5 sm:p-7">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h3 class="text-base sm:text-lg font-bold text-slate-900">Riwayat Percobaan</h3>
-            <p class="text-xs text-slate-500">Tersimpan otomatis di browser kamu</p>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Riwayat Percobaan</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Catatan latihan pribadi di browser ini</p>
           </div>
-          <button id="btn-clear-history" type="button" class="text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-1.5 rounded-lg transition">
+          <button id="btn-clear-history" type="button" class="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 px-3 py-1.5 rounded-xl transition">
             Hapus Riwayat
           </button>
         </div>
@@ -414,40 +574,55 @@
 
     <!-- ==================== SCREEN 2: QUIZ ==================== -->
     <section id="screen-quiz" class="hidden space-y-5">
-      <!-- Status & Progress Card -->
-      <div class="bg-white rounded-2xl shadow-sm border border-sage-200/80 p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div class="flex items-center gap-2">
-            <span id="quiz-progress-label" class="text-sm sm:text-base font-bold text-slate-900">Soal 1 dari 30</span>
-            <span id="quiz-answered-badge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-800">0/30 terjawab</span>
-          </div>
+      <!-- Live Arena HUD -->
+      <div class="bg-white dark:bg-arena-900 rounded-2xl shadow-sm border border-sage-200/80 dark:border-arena-700 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3.5">
           <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-mono text-xs sm:text-sm font-semibold tabular-nums">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <span id="quiz-progress-label" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tabular-nums">Soal 1 / 30</span>
+            <span id="quiz-answered-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sage-100 dark:bg-sage-900/50 text-sage-800 dark:text-sage-200 tabular-nums">0/30 terjawab</span>
+            <span id="quiz-live-correct-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 tabular-nums">0 benar</span>
+            <span id="quiz-streak-pill" class="hidden inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/70 text-orange-800 dark:text-orange-300 border border-orange-300/80 dark:border-orange-700/70 tabular-nums"></span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btn-toggle-autonext-live"
+              type="button"
+              title="Aktifkan/Matikan pindah soal otomatis"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition"
+            >
+              <span class="w-1.5 h-1.5 rounded-full"></span>
+              <span>Kilat</span>
+            </button>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 text-amber-900 dark:text-amber-200 font-mono text-xs sm:text-sm font-bold tabular-nums">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <span id="quiz-timer">00:00.0</span>
             </div>
-            <span id="quiz-mode-indicator" class="text-xs font-medium px-3 py-1 rounded-full bg-slate-100 text-slate-600">
-              Soal: Berurut • Pilihan: Sama
-            </span>
           </div>
         </div>
-        <div class="w-full h-2.5 bg-sage-100 rounded-full overflow-hidden">
-          <div id="quiz-progress-bar" class="h-full bg-sage-400 rounded-full transition-all duration-300" style="width: 3.33%"></div>
+
+        <!-- Interactive Segmented Progress Bar (30 micro-segments) -->
+        <div id="quiz-segmented-bar" class="grid grid-cols-30 gap-1 h-2" style="grid-template-columns: repeat(30, minmax(0, 1fr));"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 text-[11px] text-slate-500 dark:text-slate-400">
+          <span id="quiz-mode-indicator" class="font-medium"></span>
+          <span id="quiz-pace-hint" class="font-mono tabular-nums"></span>
         </div>
       </div>
 
       <!-- Question Card -->
-      <div class="bg-white rounded-3xl shadow-sm border border-sage-200/80 p-5 sm:p-8">
+      <div id="question-card" class="bg-white dark:bg-arena-900 rounded-3xl shadow-sm border border-sage-200/80 dark:border-arena-700 p-5 sm:p-8">
         <div class="flex items-center justify-between gap-2 mb-3">
-          <span id="question-original-num" class="text-xs font-semibold uppercase tracking-wider text-sage-600 bg-sage-50 px-2.5 py-1 rounded-lg border border-sage-200/60">
-            Soal #1
+          <span id="question-original-num" class="text-xs font-semibold text-sage-700 dark:text-sage-300 bg-sage-50 dark:bg-arena-850 px-2.5 py-1 rounded-lg border border-sage-200/70 dark:border-arena-700">
+            Nomor Asli #1
           </span>
+          <span id="question-time-chip" class="hidden text-xs font-mono tabular-nums text-slate-400 dark:text-slate-500"></span>
         </div>
 
         <!-- Question Text -->
-        <h2 id="question-text" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed mb-5"></h2>
+        <h2 id="question-text" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed mb-5"></h2>
 
         <!-- Optional Visual / Code Container -->
         <div id="question-media" class="hidden mb-6"></div>
@@ -456,38 +631,58 @@
         <div id="options-container" class="space-y-3"></div>
 
         <!-- Feedback Box -->
-        <div id="feedback-box" class="hidden mt-5 p-4 rounded-2xl border text-sm flex items-start gap-3">
-          <div id="feedback-icon" class="shrink-0 mt-0.5"></div>
-          <div>
-            <div id="feedback-title" class="font-bold"></div>
-            <div id="feedback-detail" class="mt-0.5 opacity-90"></div>
+        <div id="feedback-box" class="hidden mt-5 rounded-2xl border overflow-hidden">
+          <div class="p-4 text-sm flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div id="feedback-icon" class="shrink-0 mt-0.5"></div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <div id="feedback-title" class="font-bold"></div>
+                  <span id="feedback-combo-tag" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full"></span>
+                </div>
+                <div id="feedback-detail" class="mt-0.5 opacity-90"></div>
+              </div>
+            </div>
+            <button id="btn-cancel-autonext" type="button" class="hidden shrink-0 text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/80 dark:bg-black/25 hover:bg-white dark:hover:bg-black/40 border border-current/20 transition">
+              Tahan
+            </button>
+          </div>
+          <div id="autonext-bar-wrap" class="hidden h-1 w-full bg-black/10 dark:bg-white/10">
+            <div id="autonext-bar" class="h-full bg-current opacity-60"></div>
           </div>
         </div>
 
         <!-- Navigation Buttons -->
-        <div class="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          <button id="btn-prev-question" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition disabled:opacity-40 disabled:pointer-events-none">
+        <div class="mt-6 pt-5 border-t border-slate-100 dark:border-arena-800 flex flex-wrap items-center justify-between gap-3">
+          <button id="btn-prev-question" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-arena-850 hover:bg-slate-200 dark:hover:bg-arena-800 text-slate-700 dark:text-slate-200 font-semibold text-sm transition disabled:opacity-40 disabled:pointer-events-none">
             ← Sebelumnya
           </button>
           <div class="flex items-center gap-2 ml-auto">
-            <button id="btn-finish-early" type="button" class="hidden px-4 py-2.5 rounded-xl bg-sage-100 hover:bg-sage-200 text-sage-800 font-semibold text-sm transition">
+            <button id="btn-finish-early" type="button" class="hidden px-4 py-2.5 rounded-xl bg-sage-100 dark:bg-sage-900/50 hover:bg-sage-200 dark:hover:bg-sage-900 text-sage-800 dark:text-sage-200 font-semibold text-sm transition">
               Selesai & Lihat Hasil
             </button>
-            <button id="btn-next-question" type="button" class="px-5 py-2.5 rounded-xl bg-sage-400 hover:bg-sage-500 text-white font-semibold text-sm shadow-sm transition">
+            <button id="btn-next-question" type="button" class="px-5 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 dark:bg-sage-500 dark:hover:bg-sage-400 text-white font-semibold text-sm shadow-sm transition">
               Soal Berikutnya →
             </button>
           </div>
         </div>
+
+        <!-- Keyboard Shortcut Legend (Desktop) -->
+        <div class="hidden sm:flex items-center justify-center gap-4 mt-4 pt-3 border-t border-slate-100/80 dark:border-arena-800/80 text-[11px] text-slate-400 dark:text-slate-500">
+          <span class="inline-flex items-center gap-1.5"><kbd class="kbd-chip px-1.5 py-0.5 rounded bg-slate-100 dark:bg-arena-850 border border-slate-200 dark:border-arena-700 font-mono text-slate-600 dark:text-slate-300">A–D</kbd> Pilih jawaban</span>
+          <span class="inline-flex items-center gap-1.5"><kbd class="kbd-chip px-1.5 py-0.5 rounded bg-slate-100 dark:bg-arena-850 border border-slate-200 dark:border-arena-700 font-mono text-slate-600 dark:text-slate-300">Enter</kbd> Lanjut</span>
+          <span class="inline-flex items-center gap-1.5"><kbd class="kbd-chip px-1.5 py-0.5 rounded bg-slate-100 dark:bg-arena-850 border border-slate-200 dark:border-arena-700 font-mono text-slate-600 dark:text-slate-300">← / →</kbd> Pindah soal</span>
+        </div>
       </div>
 
       <!-- Question Grid Navigator -->
-      <div class="bg-white rounded-2xl shadow-sm border border-sage-200/80 p-4 sm:p-5">
+      <div class="bg-white dark:bg-arena-900 rounded-2xl shadow-sm border border-sage-200/80 dark:border-arena-700 p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 class="text-xs sm:text-sm font-semibold text-slate-700">Navigasi Nomor Soal</h3>
-          <div class="flex items-center gap-3 text-[11px] text-slate-500">
+          <h3 class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">Navigasi Nomor Soal</h3>
+          <div class="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Benar</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> Salah</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 inline-block"></span> Belum</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-arena-700 inline-block"></span> Belum</span>
           </div>
         </div>
         <div id="question-grid" class="grid grid-cols-6 sm:grid-cols-10 gap-2"></div>
@@ -497,91 +692,135 @@
     <!-- ==================== SCREEN 3: RESULTS ==================== -->
     <section id="screen-results" class="hidden space-y-6">
       <!-- Score Summary Card -->
-      <div class="bg-white rounded-3xl shadow-sm border border-sage-200/80 p-6 sm:p-8 text-center">
-        <div id="result-rank-banner" class="max-w-lg mx-auto mb-6"></div>
+      <div class="bg-white dark:bg-arena-900 rounded-3xl shadow-sm border border-sage-200/80 dark:border-arena-700 p-6 sm:p-8 text-center">
+        <div id="result-rank-banner" class="max-w-xl mx-auto mb-6"></div>
 
-        <h2 class="text-2xl font-bold text-slate-900">Kuis Selesai!</h2>
-        <p id="result-mode-text" class="text-xs sm:text-sm text-slate-500 mt-1"></p>
-        <p id="result-best-note" class="hidden text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 mt-3 max-w-lg mx-auto"></p>
+        <!-- Animated Accuracy Ring + Title -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-7 max-w-xl mx-auto">
+          <div class="relative w-28 h-28 shrink-0">
+            <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90" aria-hidden="true">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-width="10" class="text-sage-100 dark:text-arena-800" />
+              <circle
+                id="result-score-ring"
+                cx="60"
+                cy="60"
+                r="50"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="10"
+                stroke-linecap="round"
+                stroke-dasharray="314.16"
+                stroke-dashoffset="314.16"
+                class="ring-progress-circle text-sage-500 dark:text-sage-400"
+              />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="result-score-100" class="text-3xl font-extrabold font-mono tabular-nums text-slate-900 dark:text-white leading-none">0</span>
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1">Nilai</span>
+            </div>
+          </div>
 
-        <!-- Stats Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto mt-6">
-          <div id="result-rank-stat-box" class="p-4 rounded-2xl bg-amber-50 border border-amber-200/80">
-            <div class="text-xs font-medium text-amber-800">Peringkat</div>
-            <div id="result-rank-value" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-amber-800 mt-1">#-</div>
+          <div class="text-center sm:text-left">
+            <h2 id="result-headline" class="text-2xl font-extrabold text-slate-900 dark:text-white">Kuis Selesai!</h2>
+            <p id="result-mode-text" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1"></p>
+            <p id="result-best-note" class="hidden text-xs font-medium text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 rounded-xl px-3 py-2 mt-3"></p>
           </div>
-          <div class="p-4 rounded-2xl bg-sage-50 border border-sage-200/70">
-            <div class="text-xs font-medium text-sage-700">Nilai</div>
-            <div id="result-score-100" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-sage-800 mt-1">0</div>
+        </div>
+
+        <!-- Enhanced Stats Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3 max-w-3xl mx-auto mt-6">
+          <div id="result-rank-stat-box" class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60">
+            <div class="text-[11px] font-semibold text-amber-800 dark:text-amber-300">Peringkat</div>
+            <div id="result-rank-value" class="text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-amber-800 dark:text-amber-200 mt-1">#-</div>
           </div>
-          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200/70">
-            <div class="text-xs font-medium text-emerald-700">Benar</div>
-            <div id="result-correct" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-emerald-700 mt-1">0/30</div>
+          <div class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/60">
+            <div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Benar</div>
+            <div id="result-correct" class="text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-emerald-700 dark:text-emerald-200 mt-1">0/30</div>
           </div>
-          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-            <div class="text-xs font-medium text-slate-600">Waktu</div>
-            <div id="result-duration" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-slate-800 mt-1.5">00:00.0</div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-arena-850 border border-slate-200/80 dark:border-arena-700">
+            <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">Waktu</div>
+            <div id="result-duration" class="text-lg sm:text-xl font-extrabold font-mono tabular-nums text-slate-800 dark:text-white mt-1.5">00:00.0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-sage-50 dark:bg-sage-900/30 border border-sage-200/70 dark:border-sage-800/60">
+            <div class="text-[11px] font-semibold text-sage-700 dark:text-sage-300">Rata-rata</div>
+            <div id="result-avg-time" class="text-lg sm:text-xl font-extrabold font-mono tabular-nums text-sage-800 dark:text-sage-200 mt-1.5">0.0 dtk</div>
+          </div>
+          <div class="col-span-2 sm:col-span-1 p-3.5 rounded-2xl bg-orange-50 dark:bg-orange-950/35 border border-orange-200/80 dark:border-orange-800/60">
+            <div class="text-[11px] font-semibold text-orange-800 dark:text-orange-300">Combo Terbaik</div>
+            <div id="result-best-streak" class="text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-orange-700 dark:text-orange-200 mt-1">0x</div>
           </div>
         </div>
 
         <!-- Action Buttons -->
-        <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <button id="btn-retry-same" type="button" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-sage-400 hover:bg-sage-500 text-white font-semibold text-sm shadow-sm transition">
-            Kerjakan Lagi (Pengaturan Sama)
+        <div class="mt-7 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+          <button id="btn-retry-same" type="button" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-sage-500 hover:bg-sage-600 dark:bg-sage-500 dark:hover:bg-sage-400 text-white font-bold text-sm shadow-sm transition">
+            Kerjakan Lagi
           </button>
-          <button id="btn-change-settings" type="button" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-white border border-sage-300 hover:bg-sage-50 text-sage-800 font-semibold text-sm transition">
-            Ubah Pengaturan & Nama
+          <button id="btn-share-result" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-sage-50 dark:bg-arena-850 border border-sage-300 dark:border-arena-700 hover:bg-sage-100 dark:hover:bg-arena-800 text-sage-800 dark:text-sage-200 font-semibold text-sm transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Salin Skor
+          </button>
+          <button id="btn-change-settings" type="button" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-white dark:bg-arena-900 border border-slate-200 dark:border-arena-700 hover:bg-slate-50 dark:hover:bg-arena-850 text-slate-700 dark:text-slate-200 font-semibold text-sm transition">
+            Ubah Pengaturan
           </button>
         </div>
       </div>
 
       <!-- Embedded Papan Peringkat on Results -->
-      <div id="leaderboard-results-card" class="bg-white rounded-3xl shadow-sm border border-sage-200/80 p-5 sm:p-8">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div id="leaderboard-results-card" class="bg-white dark:bg-arena-900 rounded-3xl shadow-sm border border-sage-200/80 dark:border-arena-700 p-5 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
           <div>
-            <h3 class="text-lg font-bold text-slate-900">Papan Peringkat</h3>
-            <p class="text-xs text-slate-500">Peringkat #1 mendapatkan border api menyala</p>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Papan Peringkat</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Peringkat #1 mendapatkan border api menyala</p>
           </div>
-          <span id="leaderboard-results-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+          <span id="leaderboard-results-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-arena-800 text-slate-600 dark:text-slate-300">
             <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
             Memuat...
           </span>
         </div>
-        <div id="leaderboard-results-list" class="space-y-3 pt-2 pb-1"></div>
+        <div id="leaderboard-results-list" class="space-y-4 pt-1 pb-1"></div>
       </div>
 
       <!-- Review Section -->
-      <div class="bg-white rounded-3xl shadow-sm border border-sage-200/80 p-5 sm:p-8">
+      <div class="bg-white dark:bg-arena-900 rounded-3xl shadow-sm border border-sage-200/80 dark:border-arena-700 p-5 sm:p-8">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
           <div>
-            <h3 class="text-lg font-bold text-slate-900">Ulasan Jawaban</h3>
-            <p class="text-xs text-slate-500">Bandingkan jawabanmu dengan kunci jawaban yang benar</p>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Ulasan Jawaban</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Bandingkan jawabanmu, kunci jawaban, dan waktu tiap soal</p>
           </div>
-          <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start sm:self-auto">
-            <button id="filter-all" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-arena-850 p-1 self-start sm:self-auto">
+            <button id="filter-all" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-arena-700 text-slate-900 dark:text-white shadow-sm transition">
               Semua (30)
             </button>
-            <button id="filter-wrong" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
-              Hanya yang Salah
+            <button id="filter-wrong" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+              Salah
+            </button>
+            <button id="filter-correct" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+              Benar
             </button>
           </div>
         </div>
-        <div id="review-list" class="space-y-4"></div>
+        <div id="review-list" class="space-y-3.5"></div>
       </div>
     </section>
 
   </div>
 
-  <!-- Custom Confirmation Modal (No browser confirm/alert) -->
-  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-sage-200">
-      <h3 id="modal-title" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
-      <p id="modal-message" class="text-sm text-slate-600 mt-2 leading-relaxed"></p>
+  <!-- Toast Notification -->
+  <div id="app-toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-lg"></div>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-arena-900 rounded-3xl max-w-sm w-full p-6 shadow-xl border border-sage-200 dark:border-arena-700">
+      <h3 id="modal-title" class="text-lg font-bold text-slate-900 dark:text-white">Konfirmasi</h3>
+      <p id="modal-message" class="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed"></p>
       <div class="mt-6 flex items-center justify-end gap-2.5">
-        <button id="modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition">
+        <button id="modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-arena-850 hover:bg-slate-200 dark:hover:bg-arena-800 text-slate-700 dark:text-slate-200 font-semibold text-sm transition">
           Batal
         </button>
-        <button id="modal-confirm" type="button" class="px-4 py-2 rounded-xl bg-sage-400 hover:bg-sage-500 text-white font-semibold text-sm transition">
+        <button id="modal-confirm" type="button" class="px-4 py-2 rounded-xl bg-sage-500 hover:bg-sage-600 text-white font-semibold text-sm transition">
           Ya, Lanjutkan
         </button>
       </div>
@@ -997,21 +1236,33 @@ END.`;
     const STORAGE_KEY = 'kuis_teknik_kompilasi_history_v1';
     const PLAYER_NAME_KEY = 'kuis_teknik_kompilasi_player_name_v1';
     const LOCAL_LEADERBOARD_KEY = 'kuis_teknik_kompilasi_leaderboard_v1';
+    const THEME_KEY = 'kuis_teknik_kompilasi_theme_v1';
+    const SOUND_KEY = 'kuis_teknik_kompilasi_sound_v1';
+    const AUTONEXT_KEY = 'kuis_teknik_kompilasi_autonext_v1';
     const OPTION_LABELS = ['A', 'B', 'C', 'D'];
+    const RING_CIRCUMFERENCE = 314.16;
 
     let state = {
       playerName: '',
+      theme: 'light',       // 'light' | 'dark'
+      soundEnabled: true,
+      autoNext: false,
       settings: {
         questionOrder: 'sequential', // 'sequential' | 'random'
         optionOrder: 'original'      // 'original' | 'random'
       },
       sessionQuestions: [],
       currentIndex: 0,
-      reviewFilter: 'all', // 'all' | 'wrong'
+      reviewFilter: 'all', // 'all' | 'wrong' | 'correct'
       isQuizActive: false,
       quizStartPerf: 0,
+      questionEnteredPerf: 0,
       timerInterval: null,
+      autoNextTimeout: null,
       lastDurationMs: 0,
+      currentStreak: 0,
+      bestStreak: 0,
+      lastResultSummary: null,
       leaderboard: {
         entries: [],
         totalPlayers: 0,
@@ -1022,7 +1273,7 @@ END.`;
     };
 
     // =========================================================================
-    // 3. UTILITIES
+    // 3. UTILITIES & PREFERENCES
     // =========================================================================
     function fisherYatesShuffle(array) {
       const arr = [...array];
@@ -1047,6 +1298,16 @@ END.`;
       return sanitizePlayerName(name).toLowerCase();
     }
 
+    function prefersReducedMotion() {
+      try {
+        return Boolean(
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        );
+      } catch (e) {
+        return false;
+      }
+    }
+
     function formatDurationMs(ms) {
       const safeMs = Math.max(0, Math.round(Number(ms) || 0));
       const totalTenths = Math.floor(safeMs / 100);
@@ -1064,6 +1325,11 @@ END.`;
       return `${pad2(minutes)}:${pad2(seconds)}.${tenths}`;
     }
 
+    function formatShortSeconds(ms) {
+      const secs = Math.max(0.1, (Number(ms) || 0) / 1000);
+      return `${secs.toFixed(1)} dtk`;
+    }
+
     function compareEntries(a, b) {
       if (b.correct !== a.correct) return b.correct - a.correct;
       if (a.durationMs !== b.durationMs) return a.durationMs - b.durationMs;
@@ -1078,20 +1344,29 @@ END.`;
       return candidate.durationMs < existing.durationMs;
     }
 
-    function getSavedPlayerName() {
+    function getPref(key, fallback) {
       try {
-        return sanitizePlayerName(localStorage.getItem(PLAYER_NAME_KEY) || '');
+        const val = localStorage.getItem(key);
+        return val === null ? fallback : val;
       } catch (e) {
-        return '';
+        return fallback;
       }
     }
 
-    function savePlayerName(name) {
+    function setPref(key, value) {
       try {
-        localStorage.setItem(PLAYER_NAME_KEY, sanitizePlayerName(name));
+        localStorage.setItem(key, String(value));
       } catch (e) {
-        console.error('Gagal menyimpan nama pemain:', e);
+        // Abaikan jika storage penuh / mode privat
       }
+    }
+
+    function getSavedPlayerName() {
+      return sanitizePlayerName(getPref(PLAYER_NAME_KEY, ''));
+    }
+
+    function savePlayerName(name) {
+      setPref(PLAYER_NAME_KEY, sanitizePlayerName(name));
     }
 
     function getHistory() {
@@ -1199,7 +1474,164 @@ END.`;
     }
 
     // =========================================================================
-    // 4. DOM ELEMENTS & MODAL
+    // 4. SOUND FX (WEB AUDIO SYNTH) & CELEBRATION CANVAS
+    // =========================================================================
+    const SoundFX = (() => {
+      let ctx = null;
+      const PENTATONIC_HZ = [523.25, 587.33, 659.25, 783.99, 880.0, 987.77, 1046.5, 1174.66];
+
+      function ensureContext() {
+        if (!state.soundEnabled) return null;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!ctx) ctx = new AudioCtx();
+          if (ctx.state === 'suspended') ctx.resume();
+          return ctx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playTone(freq, durationSec, type, volume, delaySec = 0) {
+        const audio = ensureContext();
+        if (!audio) return;
+        try {
+          const start = audio.currentTime + delaySec;
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(volume, start + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + durationSec);
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start(start);
+          osc.stop(start + durationSec + 0.02);
+        } catch (e) {}
+      }
+
+      return {
+        click() {
+          playTone(480, 0.045, 'triangle', 0.035, 0);
+        },
+        correct(streak = 1) {
+          const idx = Math.min(Math.max(0, streak - 1), PENTATONIC_HZ.length - 1);
+          const base = PENTATONIC_HZ[idx];
+          playTone(base, 0.14, 'sine', 0.08, 0);
+          playTone(base * 1.25, 0.18, 'triangle', 0.06, 0.055);
+        },
+        wrong() {
+          playTone(230, 0.12, 'triangle', 0.065, 0);
+          playTone(175, 0.18, 'sine', 0.06, 0.075);
+        },
+        finish(isRankOne = false) {
+          const notes = isRankOne
+            ? [523.25, 659.25, 783.99, 1046.5, 1318.51]
+            : [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, i) => {
+            playTone(n, isRankOne ? 0.32 : 0.24, 'triangle', 0.07, i * 0.075);
+          });
+        }
+      };
+    })();
+
+    const CelebrationFX = (() => {
+      let rafId = null;
+
+      function stop() {
+        if (rafId && typeof cancelAnimationFrame === 'function') {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        const canvas = document.getElementById('celebration-canvas');
+        if (canvas) {
+          canvas.classList.add('hidden');
+        }
+      }
+
+      function launch(isFireMode = false) {
+        stop();
+        if (prefersReducedMotion()) return;
+        if (typeof requestAnimationFrame !== 'function') return;
+
+        const canvas = document.getElementById('celebration-canvas');
+        if (!canvas || !canvas.getContext) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const w = (canvas.width = window.innerWidth || 1024);
+        const h = (canvas.height = window.innerHeight || 768);
+        canvas.classList.remove('hidden');
+
+        const colors = isFireMode
+          ? ['#dc2626', '#ea580c', '#f97316', '#fbbf24', '#fef08a']
+          : ['#6c9c51', '#10b981', '#fbbf24', '#8bb870', '#f97316'];
+
+        const count = isFireMode ? 90 : 55;
+        const particles = Array.from({ length: count }, () => ({
+          x: w * (0.2 + Math.random() * 0.6),
+          y: h * (isFireMode ? 0.35 : 0.25) + (Math.random() - 0.5) * 60,
+          vx: (Math.random() - 0.5) * 11,
+          vy: -4 - Math.random() * 9,
+          size: 4 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.24,
+          shape: Math.random() > 0.45 ? 'rect' : 'circle',
+          alpha: 1
+        }));
+
+        const startPerf = performance.now();
+        const durationMs = 2400;
+
+        function frame(now) {
+          const elapsed = now - startPerf;
+          ctx.clearRect(0, 0, w, h);
+
+          let alive = 0;
+          for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.26;
+            p.vx *= 0.99;
+            p.rotation += p.vRot;
+            p.alpha = Math.max(0, 1 - elapsed / durationMs);
+
+            if (p.alpha > 0.02 && p.y < h + 30) {
+              alive++;
+              ctx.save();
+              ctx.globalAlpha = p.alpha;
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rotation);
+              ctx.fillStyle = p.color;
+              if (p.shape === 'rect') {
+                ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.6);
+              } else {
+                ctx.beginPath();
+                ctx.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.restore();
+            }
+          }
+
+          if (alive > 0 && elapsed < durationMs) {
+            rafId = requestAnimationFrame(frame);
+          } else {
+            stop();
+          }
+        }
+
+        rafId = requestAnimationFrame(frame);
+      }
+
+      return { launch, stop };
+    })();
+
+    // =========================================================================
+    // 5. THEME, SOUND, TOAST & MODAL CONTROLS
     // =========================================================================
     const screenSettings = document.getElementById('screen-settings');
     const screenQuiz = document.getElementById('screen-quiz');
@@ -1207,6 +1639,7 @@ END.`;
     const headerActions = document.getElementById('header-actions');
     const playerNameInput = document.getElementById('player-name-input');
     const playerNameError = document.getElementById('player-name-error');
+    const settingAutonext = document.getElementById('setting-autonext');
 
     const confirmModal = document.getElementById('confirm-modal');
     const modalTitle = document.getElementById('modal-title');
@@ -1215,8 +1648,80 @@ END.`;
     const modalConfirm = document.getElementById('modal-confirm');
 
     let modalCallback = null;
+    let toastTimer = null;
+
+    function showToast(message) {
+      const toast = document.getElementById('app-toast');
+      if (!toast) return;
+      if (toastTimer) clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.classList.remove('hidden', 'toast-visible');
+      void toast.offsetWidth;
+      toast.classList.add('toast-visible');
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('toast-visible');
+      }, 2400);
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme === 'dark' ? 'dark' : 'light';
+      const root = document.documentElement;
+      if (state.theme === 'dark') {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+      setPref(THEME_KEY, state.theme);
+
+      const iconEl = document.getElementById('theme-icon');
+      const labelEl = document.getElementById('theme-label');
+      if (state.theme === 'dark') {
+        iconEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>`;
+        labelEl.textContent = 'Terang';
+      } else {
+        iconEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>`;
+        labelEl.textContent = 'Gelap';
+      }
+    }
+
+    function applySoundPreference(enabled) {
+      state.soundEnabled = Boolean(enabled);
+      setPref(SOUND_KEY, state.soundEnabled ? '1' : '0');
+      const iconEl = document.getElementById('sound-icon');
+      const labelEl = document.getElementById('sound-label');
+      if (state.soundEnabled) {
+        iconEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-sage-600 dark:text-sage-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>`;
+        labelEl.textContent = 'Suara';
+      } else {
+        iconEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" /></svg>`;
+        labelEl.textContent = 'Senyap';
+      }
+    }
+
+    function applyAutoNextPreference(enabled) {
+      state.autoNext = Boolean(enabled);
+      setPref(AUTONEXT_KEY, state.autoNext ? '1' : '0');
+      if (settingAutonext) settingAutonext.checked = state.autoNext;
+      updateLiveAutoNextChip();
+      if (!state.autoNext) cancelPendingAutoNext();
+    }
+
+    function updateLiveAutoNextChip() {
+      const btn = document.getElementById('btn-toggle-autonext-live');
+      if (!btn) return;
+      const dot = btn.querySelector('span');
+      if (state.autoNext) {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition bg-sage-100 dark:bg-sage-900/50 border-sage-300 dark:border-sage-700 text-sage-800 dark:text-sage-200';
+        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-sage-500';
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition bg-slate-100 dark:bg-arena-850 border-slate-200 dark:border-arena-700 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200';
+        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
+      }
+    }
 
     function showConfirmModal(title, message, onConfirm) {
+      cancelPendingAutoNext();
       modalTitle.textContent = title;
       modalMessage.textContent = message;
       modalCallback = onConfirm;
@@ -1236,7 +1741,7 @@ END.`;
     });
 
     // =========================================================================
-    // 5. TIMER CONTROLS
+    // 6. TIMER & AUTO-NEXT CONTROLS
     // =========================================================================
     function startQuizTimer() {
       stopQuizTimer();
@@ -1252,6 +1757,7 @@ END.`;
     }
 
     function stopQuizTimer() {
+      cancelPendingAutoNext();
       if (state.timerInterval) {
         clearInterval(state.timerInterval);
         state.timerInterval = null;
@@ -1264,8 +1770,54 @@ END.`;
       return 0;
     }
 
+    function cancelPendingAutoNext() {
+      if (state.autoNextTimeout) {
+        clearTimeout(state.autoNextTimeout);
+        state.autoNextTimeout = null;
+      }
+      const barWrap = document.getElementById('autonext-bar-wrap');
+      const cancelBtn = document.getElementById('btn-cancel-autonext');
+      if (barWrap) barWrap.classList.add('hidden');
+      if (cancelBtn) cancelBtn.classList.add('hidden');
+    }
+
+    function scheduleAutoNext(isCorrect) {
+      cancelPendingAutoNext();
+      if (!state.autoNext || !state.isQuizActive) return;
+
+      const delayMs = isCorrect ? 850 : 1500;
+      const barWrap = document.getElementById('autonext-bar-wrap');
+      const bar = document.getElementById('autonext-bar');
+      const cancelBtn = document.getElementById('btn-cancel-autonext');
+
+      if (barWrap && bar) {
+        barWrap.classList.remove('hidden');
+        bar.classList.remove('auto-next-bar');
+        bar.style.setProperty('--autonext-ms', `${delayMs}ms`);
+        void bar.offsetWidth;
+        bar.classList.add('auto-next-bar');
+      }
+      if (cancelBtn) cancelBtn.classList.remove('hidden');
+
+      state.autoNextTimeout = setTimeout(() => {
+        state.autoNextTimeout = null;
+        if (!state.isQuizActive) return;
+        const nextUnanswered = state.sessionQuestions.findIndex(
+          (item, i) => i > state.currentIndex && !item.isAnswered
+        );
+        if (nextUnanswered >= 0) {
+          goToQuestion(nextUnanswered);
+        } else if (state.currentIndex < state.sessionQuestions.length - 1) {
+          goToQuestion(state.currentIndex + 1);
+        } else {
+          const allAnswered = state.sessionQuestions.every((item) => item.isAnswered);
+          if (allAnswered) finishQuiz();
+        }
+      }, delayMs);
+    }
+
     // =========================================================================
-    // 6. LEADERBOARD SERVICE & FIERY #1 UI
+    // 7. LEADERBOARD SERVICE, TOP-3 PODIUM & FIERY #1 UI
     // =========================================================================
     const EMBER_SPARKS_HTML = `
       <div class="fire-embers" aria-hidden="true">
@@ -1315,7 +1867,7 @@ END.`;
             }
           }
         } catch (err) {
-          // Jatuh ke mode lokal bila belum terhubung ke server/Redis
+          // Fallback ke mode lokal
         }
       }
 
@@ -1340,6 +1892,7 @@ END.`;
               correct: candidate.correct,
               total: candidate.total,
               durationMs: candidate.durationMs,
+              bestStreak: candidate.bestStreak,
               questionOrder: candidate.questionOrder,
               optionOrder: candidate.optionOrder
             })
@@ -1364,7 +1917,7 @@ END.`;
             }
           }
         } catch (err) {
-          // Fallback ke penyimpanan lokal agar skor tidak hilang
+          // Fallback ke lokal
         }
       }
 
@@ -1386,13 +1939,13 @@ END.`;
       badges.forEach((badge) => {
         if (!badge) return;
         if (state.leaderboard.loading && state.leaderboard.mode === 'checking') {
-          badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+          badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-arena-800 text-slate-600 dark:text-slate-300';
           badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Memuat...';
         } else if (state.leaderboard.mode === 'online') {
-          badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+          badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70';
           badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Online Live';
         } else {
-          badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+          badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70';
           badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Mode Lokal';
         }
       });
@@ -1406,6 +1959,29 @@ END.`;
       }
     }
 
+    function updatePersonalBestChip() {
+      const chip = document.getElementById('personal-best-chip');
+      if (!chip) return;
+      const key = normalizePlayerKey(playerNameInput.value || state.playerName);
+      if (!key) {
+        chip.classList.add('hidden');
+        return;
+      }
+      const idx = state.leaderboard.entries.findIndex((e) => e.key === key);
+      if (idx < 0) {
+        chip.classList.add('hidden');
+        return;
+      }
+      const rec = state.leaderboard.entries[idx];
+      const rank = idx + 1;
+      chip.classList.remove('hidden');
+      chip.innerHTML = `
+        <span class="font-mono font-bold ${rank === 1 ? 'text-orange-600 dark:text-orange-400' : 'text-sage-700 dark:text-sage-300'}">#${rank}</span>
+        <span>Rekor: ${rec.correct}/${rec.total}</span>
+        <span class="font-mono tabular-nums opacity-80">${formatDurationMs(rec.durationMs)}</span>
+      `;
+    }
+
     function getFilteredLeaderboardEntries() {
       if (state.leaderboard.filter === 'all') {
         return state.leaderboard.entries;
@@ -1415,12 +1991,95 @@ END.`;
       );
     }
 
+    function buildPodiumCard(item, rank, highlightKey) {
+      const isCurrent = highlightKey && item.key === highlightKey;
+      const modeTag = item.questionOrder === 'random' ? 'Acak' : 'Berurut';
+      const streakBadge = item.bestStreak >= 3
+        ? `<span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-orange-100/90 dark:bg-orange-950/80 text-orange-700 dark:text-orange-300">${item.bestStreak}x</span>`
+        : '';
+      const youBadge = isCurrent
+        ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sage-600 text-white">Kamu</span>'
+        : '';
+
+      if (rank === 1) {
+        return `
+          <div class="order-1 sm:order-2 sm:-mt-3">
+            <div class="rank-one-fire">
+              ${EMBER_SPARKS_HTML}
+              <div class="rank-one-inner p-4 sm:p-5 text-center flex flex-col items-center">
+                <div class="rank-one-badge w-12 h-12 rounded-2xl text-white flex flex-col items-center justify-center mb-2.5">
+                  ${FLAME_SVG}
+                  <span class="text-[11px] font-extrabold leading-none mt-0.5 font-mono">#1</span>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-1.5 mb-1 max-w-full">
+                  <span class="font-extrabold text-stone-900 dark:text-orange-50 text-base truncate max-w-[170px]">${escapeHtml(item.name)}</span>
+                  ${youBadge}
+                </div>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-orange-100 dark:bg-orange-900/60 text-orange-800 dark:text-orange-200 border border-orange-300/80 dark:border-orange-700/70 mb-3">
+                  Takhta #1
+                </span>
+                <div class="w-full pt-3 border-t border-orange-200/80 dark:border-orange-900/60 flex items-center justify-between gap-2">
+                  <div class="text-left">
+                    <div class="text-base font-extrabold font-mono tabular-nums text-emerald-700 dark:text-emerald-400">${item.correct}/${item.total}</div>
+                    <div class="text-[11px] text-stone-500 dark:text-orange-200/70">Mode ${modeTag}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    ${streakBadge}
+                    <div class="px-2.5 py-1 rounded-xl bg-orange-950 dark:bg-black/60 text-amber-200 font-mono text-xs font-bold tabular-nums border border-orange-700/40">
+                      ${formatDurationMs(item.durationMs)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const isSecond = rank === 2;
+      const orderClass = isSecond ? 'order-2 sm:order-1' : 'order-3 sm:order-3';
+      const cardBorder = isCurrent
+        ? 'border-sage-400 dark:border-sage-500 bg-sage-50/70 dark:bg-sage-900/30 ring-1 ring-sage-300 dark:ring-sage-700'
+        : isSecond
+          ? 'border-slate-300/90 dark:border-slate-700 bg-slate-50/80 dark:bg-arena-850/90'
+          : 'border-amber-200/90 dark:border-amber-900/60 bg-amber-50/40 dark:bg-amber-950/20';
+      const medalClass = isSecond
+        ? 'bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-600'
+        : 'bg-amber-100 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-700';
+
+      return `
+        <div class="${orderClass}">
+          <div class="h-full p-4 rounded-2xl border ${cardBorder} text-center flex flex-col items-center justify-between">
+            <div class="w-full flex flex-col items-center">
+              <div class="w-10 h-10 rounded-xl border font-mono text-sm font-extrabold flex items-center justify-center mb-2 ${medalClass}">
+                #${rank}
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-1.5 max-w-full">
+                <span class="font-bold text-slate-900 dark:text-white text-sm sm:text-base truncate max-w-[150px]">${escapeHtml(item.name)}</span>
+                ${youBadge}
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Mode ${modeTag} • Nilai ${item.score100}</div>
+            </div>
+            <div class="w-full mt-3 pt-2.5 border-t border-slate-200/80 dark:border-arena-700 flex items-center justify-between gap-2">
+              <span class="text-sm font-extrabold font-mono tabular-nums text-emerald-700 dark:text-emerald-400">${item.correct}/${item.total}</span>
+              <div class="flex items-center gap-1">
+                ${streakBadge}
+                <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-arena-900 border border-slate-200 dark:border-arena-700 text-slate-700 dark:text-slate-200 font-mono text-xs font-semibold tabular-nums">
+                  ${formatDurationMs(item.durationMs)}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderLeaderboardRows(container, entries, highlightKey, isFiltered) {
       if (!container) return;
 
       if (state.leaderboard.loading && entries.length === 0) {
         container.innerHTML = `
-          <div class="p-6 text-center rounded-2xl bg-sage-50/50 border border-sage-200/60 text-xs sm:text-sm text-slate-500">
+          <div class="p-6 text-center rounded-2xl bg-sage-50/50 dark:bg-arena-850 border border-sage-200/60 dark:border-arena-700 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             Memuat papan peringkat...
           </div>
         `;
@@ -1432,101 +2091,127 @@ END.`;
           ? 'Belum ada catatan peringkat untuk mode soal ini.'
           : 'Belum ada catatan peringkat. Selesaikan kuis sekarang untuk menjadi #1 dengan border api!';
         container.innerHTML = `
-          <div class="p-6 text-center rounded-2xl bg-sage-50/50 border border-dashed border-sage-300 text-xs sm:text-sm text-slate-600">
+          <div class="p-6 text-center rounded-2xl bg-sage-50/50 dark:bg-arena-850 border border-dashed border-sage-300 dark:border-arena-700 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
             ${msg}
           </div>
         `;
         return;
       }
 
-      container.innerHTML = entries.map((item, idx) => {
-        const rank = idx + 1;
+      // Single player: full-width fiery #1 showcase row
+      if (entries.length === 1) {
+        const item = entries[0];
         const isCurrentPlayer = highlightKey && item.key === highlightKey;
         const modeTag = item.questionOrder === 'random' ? 'Acak' : 'Berurut';
         const youPill = isCurrentPlayer
-          ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sage-600 text-white">Kamu</span>'
+          ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sage-600 text-white">Kamu</span>'
+          : '';
+        const streakTag = item.bestStreak >= 3
+          ? `<span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-orange-100 dark:bg-orange-950/70 text-orange-700 dark:text-orange-300">Combo ${item.bestStreak}x</span>`
           : '';
 
-        if (rank === 1) {
-          return `
-            <div class="rank-one-fire my-1.5">
-              ${EMBER_SPARKS_HTML}
-              <div class="rank-one-inner px-4 py-3.5 sm:px-5 sm:py-4 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="rank-one-badge w-11 h-11 rounded-xl text-white flex flex-col items-center justify-center shrink-0">
-                    ${FLAME_SVG}
-                    <span class="text-[11px] font-bold leading-none mt-0.5 font-mono">#1</span>
-                  </div>
-                  <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="font-bold text-stone-900 text-sm sm:text-base truncate">${escapeHtml(item.name)}</span>
-                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-300/80">Takhta #1</span>
-                      ${youPill}
-                    </div>
-                    <div class="text-xs text-stone-600 mt-0.5">
-                      Mode ${modeTag} • Nilai ${item.score100}
-                    </div>
-                  </div>
+        container.innerHTML = `
+          <div class="rank-one-fire my-1.5">
+            ${EMBER_SPARKS_HTML}
+            <div class="rank-one-inner px-4 py-3.5 sm:px-5 sm:py-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="rank-one-badge w-11 h-11 rounded-xl text-white flex flex-col items-center justify-center shrink-0">
+                  ${FLAME_SVG}
+                  <span class="text-[11px] font-extrabold leading-none mt-0.5 font-mono">#1</span>
                 </div>
-                <div class="flex items-center gap-2.5 sm:gap-3 ml-auto shrink-0">
-                  <div class="text-right">
-                    <div class="text-sm sm:text-base font-bold font-mono tabular-nums text-emerald-700">${item.correct}/${item.total}</div>
-                    <div class="text-[11px] text-stone-500">benar</div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-extrabold text-stone-900 dark:text-orange-50 text-sm sm:text-base truncate">${escapeHtml(item.name)}</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-900/60 text-orange-800 dark:text-orange-200 border border-orange-300/80 dark:border-orange-700/70">Takhta #1</span>
+                    ${youPill}
                   </div>
-                  <div class="px-3 py-1.5 rounded-xl bg-orange-950 text-amber-200 font-mono text-xs sm:text-sm font-bold tabular-nums shadow-sm">
-                    ${formatDurationMs(item.durationMs)}
+                  <div class="flex flex-wrap items-center gap-1.5 text-xs text-stone-600 dark:text-orange-200/70 mt-0.5">
+                    <span>Mode ${modeTag} • Nilai ${item.score100}</span>
+                    ${streakTag}
                   </div>
                 </div>
               </div>
-            </div>
-          `;
-        }
-
-        let badgeClass = 'bg-slate-100 text-slate-600 border border-slate-200';
-        let rowClass = isCurrentPlayer
-          ? 'bg-sage-50 border-sage-400 ring-1 ring-sage-300'
-          : 'bg-white border-slate-200/80';
-
-        if (rank === 2) {
-          badgeClass = 'bg-slate-200 text-slate-800 border border-slate-300';
-          if (!isCurrentPlayer) rowClass = 'bg-slate-50/70 border-slate-300/90';
-        } else if (rank === 3) {
-          badgeClass = 'bg-amber-100 text-amber-900 border border-amber-300';
-          if (!isCurrentPlayer) rowClass = 'bg-amber-50/40 border-amber-200/90';
-        }
-
-        return `
-          <div class="px-4 py-3 rounded-2xl border ${rowClass} flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-9 h-9 rounded-xl font-mono text-xs sm:text-sm font-bold flex items-center justify-center shrink-0 ${badgeClass}">
-                #${rank}
-              </div>
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="font-semibold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(item.name)}</span>
-                  ${youPill}
+              <div class="flex items-center gap-2.5 sm:gap-3 ml-auto shrink-0">
+                <div class="text-right">
+                  <div class="text-sm sm:text-base font-extrabold font-mono tabular-nums text-emerald-700 dark:text-emerald-400">${item.correct}/${item.total}</div>
+                  <div class="text-[11px] text-stone-500 dark:text-orange-200/60">benar</div>
                 </div>
-                <div class="text-xs text-slate-500 mt-0.5">
-                  Mode ${modeTag} • Nilai ${item.score100}
+                <div class="px-3 py-1.5 rounded-xl bg-orange-950 dark:bg-black/60 text-amber-200 font-mono text-xs sm:text-sm font-bold tabular-nums shadow-sm border border-orange-700/40">
+                  ${formatDurationMs(item.durationMs)}
                 </div>
-              </div>
-            </div>
-            <div class="flex items-center gap-2.5 sm:gap-3 ml-auto shrink-0">
-              <div class="text-right">
-                <div class="text-sm font-bold font-mono tabular-nums text-emerald-700">${item.correct}/${item.total}</div>
-                <div class="text-[11px] text-slate-400">benar</div>
-              </div>
-              <div class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 font-mono text-xs sm:text-sm font-semibold tabular-nums">
-                ${formatDurationMs(item.durationMs)}
               </div>
             </div>
           </div>
         `;
-      }).join('');
+        return;
+      }
+
+      // 2+ players: Visual Podium Stage (Top 2 or Top 3) + Ranked list for #4+
+      const topEntries = entries.slice(0, 3);
+      const restEntries = entries.slice(3);
+      const podiumCols = topEntries.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-3';
+
+      const podiumHtml = `
+        <div class="grid ${podiumCols} gap-3.5 sm:items-end pt-3 pb-1">
+          ${topEntries.map((item, idx) => buildPodiumCard(item, idx + 1, highlightKey)).join('')}
+        </div>
+      `;
+
+      const restHtml = restEntries.length > 0
+        ? `
+          <div class="space-y-2.5 pt-2">
+            ${restEntries.map((item, i) => {
+              const rank = i + 4;
+              const isCurrentPlayer = highlightKey && item.key === highlightKey;
+              const modeTag = item.questionOrder === 'random' ? 'Acak' : 'Berurut';
+              const youPill = isCurrentPlayer
+                ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sage-600 text-white">Kamu</span>'
+                : '';
+              const streakTag = item.bestStreak >= 3
+                ? `<span class="text-[11px] font-mono font-semibold text-orange-700 dark:text-orange-300">• Combo ${item.bestStreak}x</span>`
+                : '';
+              const rowClass = isCurrentPlayer
+                ? 'bg-sage-50 dark:bg-sage-900/35 border-sage-400 dark:border-sage-500 ring-1 ring-sage-300 dark:ring-sage-700'
+                : 'bg-white dark:bg-arena-850/70 border-slate-200/80 dark:border-arena-700';
+
+              return `
+                <div class="px-4 py-3 rounded-2xl border ${rowClass} flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl font-mono text-xs sm:text-sm font-bold flex items-center justify-center shrink-0 bg-slate-100 dark:bg-arena-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-arena-700">
+                      #${rank}
+                    </div>
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="font-semibold text-slate-900 dark:text-white text-sm sm:text-base truncate">${escapeHtml(item.name)}</span>
+                        ${youPill}
+                      </div>
+                      <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Mode ${modeTag} • Nilai ${item.score100} ${streakTag}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2.5 sm:gap-3 ml-auto shrink-0">
+                    <div class="text-right">
+                      <div class="text-sm font-bold font-mono tabular-nums text-emerald-700 dark:text-emerald-400">${item.correct}/${item.total}</div>
+                      <div class="text-[11px] text-slate-400 dark:text-slate-500">benar</div>
+                    </div>
+                    <div class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-arena-900 border border-slate-200/70 dark:border-arena-700 text-slate-700 dark:text-slate-200 font-mono text-xs sm:text-sm font-semibold tabular-nums">
+                      ${formatDurationMs(item.durationMs)}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `
+        : '';
+
+      container.innerHTML = podiumHtml + restHtml;
     }
 
     function renderAllLeaderboards() {
       updateStorageBadges();
+      updatePersonalBestChip();
       const highlightKey = normalizePlayerKey(state.playerName || playerNameInput.value);
       const filteredEntries = getFilteredLeaderboardEntries();
       const isFiltered = state.leaderboard.filter !== 'all';
@@ -1550,8 +2235,8 @@ END.`;
       document.querySelectorAll('.lb-filter-btn').forEach((btn) => {
         const active = btn.getAttribute('data-lb-filter') === filter;
         btn.className = active
-          ? 'lb-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition'
-          : 'lb-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+          ? 'lb-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-arena-700 text-slate-900 dark:text-white shadow-sm transition'
+          : 'lb-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
       });
       renderAllLeaderboards();
     }
@@ -1566,7 +2251,7 @@ END.`;
         rankValueEl.textContent = '...';
         bestNote.classList.add('hidden');
         banner.innerHTML = `
-          <div class="px-4 py-3.5 rounded-2xl bg-sage-50 border border-sage-200 text-sage-800 text-sm font-medium">
+          <div class="px-4 py-3.5 rounded-2xl bg-sage-50 dark:bg-arena-850 border border-sage-200 dark:border-arena-700 text-sage-800 dark:text-sage-200 text-sm font-medium">
             Menyimpan skor dan menghitung peringkatmu...
           </div>
         `;
@@ -1578,11 +2263,11 @@ END.`;
       rankValueEl.textContent = rank ? `#${rank}` : '#-';
 
       if (info.isRankOne) {
-        rankStatBox.className = 'p-4 rounded-2xl bg-orange-50 border border-orange-300';
-        rankValueEl.className = 'text-2xl sm:text-3xl font-bold font-mono tabular-nums text-orange-700 mt-1';
+        rankStatBox.className = 'p-3.5 rounded-2xl bg-orange-50 dark:bg-orange-950/50 border border-orange-300 dark:border-orange-700';
+        rankValueEl.className = 'text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-orange-700 dark:text-orange-300 mt-1';
         const subtitle = info.isNewPersonalBest
           ? `Rekor baru tercatat • Peringkat #1 dari ${totalPlayers} pemain`
-          : `Kamu masih memegang peringkat #1 dari ${totalPlayers} pemain`;
+          : `Kamu masih mempertahankan takhta #1 dari ${totalPlayers} pemain`;
 
         banner.innerHTML = `
           <div class="rank-one-fire text-left">
@@ -1590,18 +2275,18 @@ END.`;
             <div class="rank-one-inner px-5 py-4 flex items-center gap-3.5">
               <div class="rank-one-badge w-12 h-12 rounded-2xl text-white flex flex-col items-center justify-center shrink-0">
                 ${FLAME_SVG}
-                <span class="text-xs font-bold leading-none mt-0.5 font-mono">#1</span>
+                <span class="text-xs font-extrabold leading-none mt-0.5 font-mono">#1</span>
               </div>
               <div>
-                <div class="text-sm sm:text-base font-bold text-stone-900">Peringkat #1 — Takhta Berapi Milikmu!</div>
-                <div class="text-xs sm:text-sm text-stone-600 mt-0.5">${escapeHtml(subtitle)}</div>
+                <div class="text-sm sm:text-base font-extrabold text-stone-900 dark:text-orange-50">Peringkat #1 — Takhta Berapi Milikmu!</div>
+                <div class="text-xs sm:text-sm text-stone-600 dark:text-orange-200/80 mt-0.5">${escapeHtml(subtitle)}</div>
               </div>
             </div>
           </div>
         `;
       } else {
-        rankStatBox.className = 'p-4 rounded-2xl bg-amber-50 border border-amber-200/80';
-        rankValueEl.className = 'text-2xl sm:text-3xl font-bold font-mono tabular-nums text-amber-800 mt-1';
+        rankStatBox.className = 'p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60';
+        rankValueEl.className = 'text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-amber-800 dark:text-amber-200 mt-1';
 
         const leader = info.entries && info.entries[0];
         let gapText = '';
@@ -1616,21 +2301,21 @@ END.`;
         }
 
         const badgeColor = rank === 2
-          ? 'bg-slate-200 text-slate-800 border-slate-300'
+          ? 'bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-white border-slate-300 dark:border-slate-600'
           : rank === 3
-            ? 'bg-amber-100 text-amber-900 border-amber-300'
-            : 'bg-sage-100 text-sage-800 border-sage-200';
+            ? 'bg-amber-100 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-700'
+            : 'bg-sage-100 dark:bg-sage-900/60 text-sage-800 dark:text-sage-200 border-sage-200 dark:border-sage-700';
 
         banner.innerHTML = `
-          <div class="px-5 py-4 rounded-2xl bg-sage-50/80 border border-sage-200 text-left flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-2xl border font-mono text-base font-bold flex items-center justify-center shrink-0 ${badgeColor}">
+          <div class="px-5 py-4 rounded-2xl bg-sage-50/80 dark:bg-arena-850 border border-sage-200 dark:border-arena-700 text-left flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl border font-mono text-base font-extrabold flex items-center justify-center shrink-0 ${badgeColor}">
               #${rank || '-'}
             </div>
             <div>
-              <div class="text-sm sm:text-base font-bold text-slate-900">
+              <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                 Peringkat #${rank || '-'} dari ${totalPlayers} pemain${info.isNewPersonalBest ? ' • Rekor Pribadi Baru!' : ''}
               </div>
-              ${gapText ? `<div class="text-xs text-slate-600 mt-0.5">${gapText}</div>` : ''}
+              ${gapText ? `<div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">${gapText}</div>` : ''}
             </div>
           </div>
         `;
@@ -1645,7 +2330,7 @@ END.`;
     }
 
     // =========================================================================
-    // 7. NAVIGATION & RADIO UI
+    // 8. NAVIGATION & RADIO UI
     // =========================================================================
     function showScreen(screenName) {
       screenSettings.classList.add('hidden');
@@ -1654,12 +2339,14 @@ END.`;
 
       if (screenName === 'settings') {
         stopQuizTimer();
+        CelebrationFX.stop();
         screenSettings.classList.remove('hidden');
         headerActions.classList.add('hidden');
         state.isQuizActive = false;
         renderHistory();
         loadLeaderboard();
       } else if (screenName === 'quiz') {
+        CelebrationFX.stop();
         screenQuiz.classList.remove('hidden');
         headerActions.classList.remove('hidden');
         state.isQuizActive = true;
@@ -1674,26 +2361,31 @@ END.`;
     function updateRadioDots() {
       document.querySelectorAll('input[type="radio"]').forEach((radio) => {
         const card = radio.nextElementSibling;
-        const dot = card.querySelector('.w-2\\.5');
-        const ring = card.querySelector('.w-5');
+        if (!card) return;
+        const dot = card.querySelector('.radio-dot');
+        const ring = card.querySelector('.radio-ring');
+        if (!dot || !ring) return;
         if (radio.checked) {
           dot.classList.remove('hidden');
-          ring.classList.add('border-sage-500');
-          ring.classList.remove('border-slate-300');
+          ring.classList.add('border-sage-500', 'dark:border-sage-400');
+          ring.classList.remove('border-slate-300', 'dark:border-slate-600');
         } else {
           dot.classList.add('hidden');
-          ring.classList.remove('border-sage-500');
-          ring.classList.add('border-slate-300');
+          ring.classList.remove('border-sage-500', 'dark:border-sage-400');
+          ring.classList.add('border-slate-300', 'dark:border-slate-600');
         }
       });
     }
 
     document.querySelectorAll('input[name="questionOrder"], input[name="optionOrder"]').forEach((el) => {
-      el.addEventListener('change', updateRadioDots);
+      el.addEventListener('change', () => {
+        SoundFX.click();
+        updateRadioDots();
+      });
     });
 
     // =========================================================================
-    // 8. HISTORY RENDERING
+    // 9. HISTORY RENDERING
     // =========================================================================
     function renderHistory() {
       const history = getHistory();
@@ -1709,27 +2401,27 @@ END.`;
       list.innerHTML = history.map((item, idx) => {
         const attemptNum = history.length - idx;
         const scoreColor = item.score100 >= 75
-          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/70'
           : item.score100 >= 50
-            ? 'bg-amber-50 text-amber-700 border-amber-200'
-            : 'bg-rose-50 text-rose-700 border-rose-200';
+            ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/70'
+            : 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/70';
         const durationBadge = typeof item.durationMs === 'number'
-          ? `<span class="text-xs font-mono tabular-nums font-semibold text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded-lg">${formatDurationMs(item.durationMs)}</span>`
+          ? `<span class="text-xs font-mono tabular-nums font-semibold text-slate-600 dark:text-slate-200 bg-white dark:bg-arena-900 border border-slate-200 dark:border-arena-700 px-2 py-0.5 rounded-lg">${formatDurationMs(item.durationMs)}</span>`
           : '';
         const namePrefix = item.playerName ? `${escapeHtml(item.playerName)} • ` : '';
 
         return `
-          <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-sage-50/50 border border-sage-200/60">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-sage-50/50 dark:bg-arena-850/80 border border-sage-200/60 dark:border-arena-700">
             <div>
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-bold text-sage-800 bg-sage-200/70 px-2 py-0.5 rounded-md">Percobaan #${attemptNum}</span>
-                <span class="text-xs text-slate-500">${formatDate(item.timestamp)}</span>
+                <span class="text-xs font-bold text-sage-800 dark:text-sage-200 bg-sage-200/70 dark:bg-sage-900/60 px-2 py-0.5 rounded-md">Percobaan #${attemptNum}</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">${formatDate(item.timestamp)}</span>
               </div>
-              <div class="text-xs text-slate-600 mt-1">${namePrefix}${escapeHtml(item.modeLabel)}</div>
+              <div class="text-xs text-slate-600 dark:text-slate-300 mt-1">${namePrefix}${escapeHtml(item.modeLabel)}</div>
             </div>
             <div class="flex items-center gap-2">
               ${durationBadge}
-              <span class="text-xs text-slate-500 font-medium font-mono tabular-nums">${item.correct}/${item.total} benar</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400 font-medium font-mono tabular-nums">${item.correct}/${item.total} benar</span>
               <span class="text-sm font-bold px-3 py-1 rounded-xl border ${scoreColor}">
                 Nilai ${item.score100}
               </span>
@@ -1740,21 +2432,79 @@ END.`;
     }
 
     // =========================================================================
-    // 9. QUIZ ENGINE
+    // 10. QUIZ ENGINE (STREAK, SHORTCUTS, AUTO-NEXT, SEGMENTED HUD)
     // =========================================================================
     function validatePlayerName() {
       const cleaned = sanitizePlayerName(playerNameInput.value);
       if (cleaned.length < 2) {
         playerNameError.classList.remove('hidden');
-        playerNameInput.classList.add('border-rose-400', 'bg-rose-50/40');
+        playerNameInput.classList.add('border-rose-400', 'bg-rose-50/40', 'dark:bg-rose-950/30');
         playerNameInput.focus();
+        SoundFX.wrong();
         return null;
       }
       playerNameError.classList.add('hidden');
-      playerNameInput.classList.remove('border-rose-400', 'bg-rose-50/40');
+      playerNameInput.classList.remove('border-rose-400', 'bg-rose-50/40', 'dark:bg-rose-950/30');
       playerNameInput.value = cleaned;
       savePlayerName(cleaned);
       return cleaned;
+    }
+
+    function updateStreakBadge(animate = false) {
+      const pill = document.getElementById('quiz-streak-pill');
+      if (!pill) return;
+      if (state.currentStreak >= 2) {
+        pill.classList.remove('hidden', 'animate-combo-pop');
+        if (state.currentStreak >= 10) {
+          pill.className = 'inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-gradient-to-r from-red-600 to-orange-500 text-white shadow-xs tabular-nums';
+        } else if (state.currentStreak >= 5) {
+          pill.className = 'inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-orange-500 text-white tabular-nums';
+        } else {
+          pill.className = 'inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/70 text-orange-800 dark:text-orange-300 border border-orange-300/80 dark:border-orange-700/70 tabular-nums';
+        }
+        pill.textContent = `Combo ${state.currentStreak}x`;
+        if (animate) {
+          void pill.offsetWidth;
+          pill.classList.add('animate-combo-pop');
+        }
+      } else {
+        pill.classList.add('hidden');
+      }
+    }
+
+    function renderSegmentedProgressBar() {
+      const bar = document.getElementById('quiz-segmented-bar');
+      if (!bar) return;
+      bar.innerHTML = state.sessionQuestions.map((q, idx) => {
+        const isCurrent = idx === state.currentIndex;
+        let color = 'bg-slate-200 dark:bg-arena-800';
+        if (q.isAnswered) {
+          color = q.isCorrect ? 'bg-emerald-500' : 'bg-rose-500';
+        } else if (isCurrent) {
+          color = 'bg-sage-500 dark:bg-sage-400';
+        }
+        const activeStyle = isCurrent ? 'ring-1 ring-sage-600 dark:ring-sage-300 scale-y-125' : 'opacity-90 hover:opacity-100';
+        return `<button type="button" data-seg-index="${idx}" title="Soal ${idx + 1}" class="seg-btn h-full rounded-full transition-all ${color} ${activeStyle}"></button>`;
+      }).join('');
+
+      bar.querySelectorAll('.seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetIdx = parseInt(btn.getAttribute('data-seg-index'), 10);
+          goToQuestion(targetIdx);
+        });
+      });
+    }
+
+    function goToQuestion(index) {
+      if (index < 0 || index >= state.sessionQuestions.length) return;
+      cancelPendingAutoNext();
+      state.currentIndex = index;
+      const q = state.sessionQuestions[state.currentIndex];
+      if (!q.isAnswered) {
+        state.questionEnteredPerf = performance.now();
+      }
+      renderQuestion(true);
+      renderQuestionGrid();
     }
 
     function startQuiz(useCurrentSettings = false) {
@@ -1776,6 +2526,8 @@ END.`;
         state.playerName = fallbackName;
       }
 
+      SoundFX.click();
+
       let prepared = QUESTIONS_BANK.map((q) => {
         const indexedOptions = q.options.map((text, idx) => ({
           text,
@@ -1791,7 +2543,8 @@ END.`;
           displayOptions: finalOptions,
           selectedOptionIndex: null,
           isAnswered: false,
-          isCorrect: false
+          isCorrect: false,
+          timeSpentMs: null
         };
       });
 
@@ -1802,25 +2555,60 @@ END.`;
       state.sessionQuestions = prepared;
       state.currentIndex = 0;
       state.reviewFilter = 'all';
+      state.currentStreak = 0;
+      state.bestStreak = 0;
+      state.lastResultSummary = null;
 
       document.getElementById('quiz-mode-indicator').textContent =
         `${state.playerName} • ${getModeLabel(state.settings)}`;
+
+      const paceHint = document.getElementById('quiz-pace-hint');
+      const leader = state.leaderboard.entries[0];
+      if (paceHint) {
+        paceHint.textContent = leader
+          ? `Target #1: ${leader.correct}/30 • ${formatDurationMs(leader.durationMs)}`
+          : 'Rekor #1 masih kosong — rebut sekarang!';
+      }
+
+      updateLiveAutoNextChip();
+      updateStreakBadge(false);
       showScreen('quiz');
       startQuizTimer();
-      renderQuestion();
+      state.questionEnteredPerf = performance.now();
+      renderQuestion(true);
       renderQuestionGrid();
     }
 
-    function renderQuestion() {
+    function renderQuestion(animateCard = false, justAnswered = false) {
       const q = state.sessionQuestions[state.currentIndex];
       const total = state.sessionQuestions.length;
       const answeredCount = state.sessionQuestions.filter((item) => item.isAnswered).length;
+      const correctCount = state.sessionQuestions.filter((item) => item.isCorrect).length;
 
-      // Progress
-      document.getElementById('quiz-progress-label').textContent = `Soal ${state.currentIndex + 1} dari ${total}`;
+      const card = document.getElementById('question-card');
+      if (animateCard && card) {
+        card.classList.remove('animate-question-enter');
+        void card.offsetWidth;
+        card.classList.add('animate-question-enter');
+      }
+
+      // HUD
+      document.getElementById('quiz-progress-label').textContent = `Soal ${state.currentIndex + 1} / ${total}`;
       document.getElementById('quiz-answered-badge').textContent = `${answeredCount}/${total} terjawab`;
-      document.getElementById('quiz-progress-bar').style.width = `${((state.currentIndex + 1) / total) * 100}%`;
+      document.getElementById('quiz-live-correct-badge').textContent = `${correctCount} benar`;
       document.getElementById('question-original-num').textContent = `Nomor Asli #${q.id}`;
+
+      const timeChip = document.getElementById('question-time-chip');
+      if (timeChip) {
+        if (q.isAnswered && typeof q.timeSpentMs === 'number') {
+          timeChip.textContent = `Dijawab dalam ${formatShortSeconds(q.timeSpentMs)}`;
+          timeChip.classList.remove('hidden');
+        } else {
+          timeChip.classList.add('hidden');
+        }
+      }
+
+      renderSegmentedProgressBar();
 
       // Question text
       document.getElementById('question-text').textContent = q.question;
@@ -1830,7 +2618,7 @@ END.`;
       if (q.mediaType === 'code') {
         mediaContainer.classList.remove('hidden');
         mediaContainer.innerHTML = `
-          <div class="rounded-2xl bg-slate-900 text-slate-100 p-4 sm:p-5 overflow-x-auto border border-slate-700">
+          <div class="rounded-2xl bg-slate-900 dark:bg-black/70 text-slate-100 p-4 sm:p-5 overflow-x-auto border border-slate-700 dark:border-arena-700">
             <div class="text-[11px] uppercase tracking-wider text-sage-300 font-semibold mb-2">Source Code Pascal</div>
             <pre class="font-mono text-xs sm:text-sm leading-relaxed"><code>${escapeHtml(PASCAL_CODE_SNIPPET)}</code></pre>
           </div>
@@ -1846,19 +2634,22 @@ END.`;
       // Options
       const optionsContainer = document.getElementById('options-container');
       optionsContainer.innerHTML = q.displayOptions.map((opt, idx) => {
-        let btnClasses = 'border-slate-200 bg-white hover:border-sage-400 hover:bg-sage-50/50 text-slate-800';
-        let badgeClasses = 'bg-slate-100 text-slate-600';
+        let btnClasses = 'border-slate-200 dark:border-arena-700 bg-white dark:bg-arena-850/80 hover:border-sage-400 dark:hover:border-sage-500 hover:bg-sage-50/50 dark:hover:bg-arena-800 text-slate-800 dark:text-slate-100';
+        let badgeClasses = 'bg-slate-100 dark:bg-arena-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-arena-700 kbd-chip';
+        let motionClass = '';
 
         if (q.isAnswered) {
           if (opt.isCorrect) {
-            btnClasses = 'border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500';
-            badgeClasses = 'bg-emerald-500 text-white';
+            btnClasses = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-500';
+            badgeClasses = 'bg-emerald-500 text-white border border-emerald-500';
+            if (justAnswered && idx === q.selectedOptionIndex) motionClass = 'animate-opt-correct';
           } else if (idx === q.selectedOptionIndex && !opt.isCorrect) {
-            btnClasses = 'border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500';
-            badgeClasses = 'bg-rose-500 text-white';
+            btnClasses = 'border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-rose-950 dark:text-rose-100 ring-1 ring-rose-500';
+            badgeClasses = 'bg-rose-500 text-white border border-rose-500';
+            if (justAnswered) motionClass = 'animate-opt-wrong';
           } else {
-            btnClasses = 'border-slate-200 bg-slate-50/60 text-slate-400 opacity-75';
-            badgeClasses = 'bg-slate-100 text-slate-400';
+            btnClasses = 'border-slate-200/70 dark:border-arena-800 bg-slate-50/50 dark:bg-arena-900/50 text-slate-400 dark:text-slate-500 opacity-75';
+            badgeClasses = 'bg-slate-100 dark:bg-arena-850 text-slate-400 dark:text-slate-500 border border-slate-200/60 dark:border-arena-800';
           }
         }
 
@@ -1867,9 +2658,9 @@ END.`;
             type="button"
             data-option-index="${idx}"
             ${q.isAnswered ? 'disabled' : ''}
-            class="option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition flex items-start gap-3.5 ${btnClasses} ${q.isAnswered ? 'cursor-default' : 'cursor-pointer active:scale-[0.995]'}"
+            class="option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition flex items-start gap-3.5 ${btnClasses} ${motionClass} ${q.isAnswered ? 'cursor-default' : 'cursor-pointer active:scale-[0.992]'}"
           >
-            <span class="w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 ${badgeClasses}">
+            <span class="w-7 h-7 rounded-lg font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 ${badgeClasses}">
               ${OPTION_LABELS[idx]}
             </span>
             <span class="text-sm sm:text-base leading-snug pt-0.5">${escapeHtml(opt.text)}</span>
@@ -1877,7 +2668,6 @@ END.`;
         `;
       }).join('');
 
-      // Attach click listeners
       if (!q.isAnswered) {
         optionsContainer.querySelectorAll('.option-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -1892,25 +2682,34 @@ END.`;
       const feedbackIcon = document.getElementById('feedback-icon');
       const feedbackTitle = document.getElementById('feedback-title');
       const feedbackDetail = document.getElementById('feedback-detail');
+      const feedbackComboTag = document.getElementById('feedback-combo-tag');
 
       if (q.isAnswered) {
         const correctOpt = q.displayOptions.find((o) => o.isCorrect);
         const correctLabel = OPTION_LABELS[q.displayOptions.indexOf(correctOpt)];
-        feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+        feedbackBox.className = 'mt-5 rounded-2xl border overflow-hidden';
 
         if (q.isCorrect) {
-          feedbackBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
-          feedbackIcon.innerHTML = `<svg class="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
+          feedbackBox.classList.add('bg-emerald-50', 'dark:bg-emerald-950/50', 'border-emerald-200', 'dark:border-emerald-800/70', 'text-emerald-900', 'dark:text-emerald-100');
+          feedbackIcon.innerHTML = `<svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
           feedbackTitle.textContent = 'Jawaban Benar!';
-          feedbackDetail.textContent = `Tepat sekali, jawaban yang benar adalah ${correctLabel}. ${correctOpt.text}`;
+          feedbackDetail.textContent = `Tepat sekali, jawabannya ${correctLabel}. ${correctOpt.text}`;
+
+          if (justAnswered && state.currentStreak >= 2) {
+            feedbackComboTag.textContent = `Combo ${state.currentStreak}x`;
+            feedbackComboTag.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-500 text-white';
+          } else {
+            feedbackComboTag.className = 'hidden';
+          }
         } else {
-          feedbackBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
-          feedbackIcon.innerHTML = `<svg class="w-5 h-5 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>`;
+          feedbackBox.classList.add('bg-rose-50', 'dark:bg-rose-950/50', 'border-rose-200', 'dark:border-rose-800/70', 'text-rose-900', 'dark:text-rose-100');
+          feedbackIcon.innerHTML = `<svg class="w-5 h-5 text-rose-600 dark:text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>`;
           feedbackTitle.textContent = 'Jawaban Kurang Tepat';
           feedbackDetail.textContent = `Jawaban yang benar adalah ${correctLabel}. ${correctOpt.text}`;
+          feedbackComboTag.className = 'hidden';
         }
       } else {
-        feedbackBox.classList.add('hidden');
+        feedbackBox.className = 'hidden mt-5 rounded-2xl border overflow-hidden';
       }
 
       // Prev / Next / Finish buttons
@@ -1919,12 +2718,9 @@ END.`;
       const btnFinishEarly = document.getElementById('btn-finish-early');
 
       btnPrev.disabled = state.currentIndex === 0;
-
-      if (state.currentIndex === total - 1) {
-        btnNext.textContent = 'Lihat Hasil Akhir →';
-      } else {
-        btnNext.textContent = 'Soal Berikutnya →';
-      }
+      btnNext.textContent = state.currentIndex === total - 1
+        ? 'Lihat Hasil Akhir →'
+        : 'Soal Berikutnya →';
 
       if (answeredCount === total && state.currentIndex !== total - 1) {
         btnFinishEarly.classList.remove('hidden');
@@ -1935,21 +2731,36 @@ END.`;
 
     function handleSelectOption(selectedIdx) {
       const q = state.sessionQuestions[state.currentIndex];
-      if (q.isAnswered) return;
+      if (!q || q.isAnswered) return;
+      if (selectedIdx < 0 || selectedIdx >= q.displayOptions.length) return;
 
       q.selectedOptionIndex = selectedIdx;
       q.isAnswered = true;
       q.isCorrect = q.displayOptions[selectedIdx].isCorrect;
+      q.timeSpentMs = Math.max(100, Math.round(performance.now() - (state.questionEnteredPerf || state.quizStartPerf)));
 
-      renderQuestion();
+      if (q.isCorrect) {
+        state.currentStreak++;
+        if (state.currentStreak > state.bestStreak) {
+          state.bestStreak = state.currentStreak;
+        }
+        SoundFX.correct(state.currentStreak);
+      } else {
+        state.currentStreak = 0;
+        SoundFX.wrong();
+      }
+
+      updateStreakBadge(q.isCorrect);
+      renderQuestion(false, true);
       renderQuestionGrid();
+      scheduleAutoNext(q.isCorrect);
     }
 
     function renderQuestionGrid() {
       const grid = document.getElementById('question-grid');
       grid.innerHTML = state.sessionQuestions.map((q, idx) => {
         const isCurrent = idx === state.currentIndex;
-        let classes = 'bg-slate-100 text-slate-600 hover:bg-slate-200 border-transparent';
+        let classes = 'bg-slate-100 dark:bg-arena-850 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-arena-800 border-transparent';
 
         if (q.isAnswered) {
           classes = q.isCorrect
@@ -1958,14 +2769,14 @@ END.`;
         }
 
         if (isCurrent) {
-          classes += ' ring-2 ring-sage-600 ring-offset-2 font-bold';
+          classes += ' ring-2 ring-sage-600 dark:ring-sage-400 ring-offset-2 dark:ring-offset-arena-900 font-bold';
         }
 
         return `
           <button
             type="button"
             data-jump-index="${idx}"
-            class="grid-jump-btn h-9 rounded-xl text-xs font-semibold transition border ${classes}"
+            class="grid-jump-btn h-9 rounded-xl font-mono text-xs font-semibold transition border ${classes}"
           >
             ${idx + 1}
           </button>
@@ -1974,187 +2785,17 @@ END.`;
 
       grid.querySelectorAll('.grid-jump-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          state.currentIndex = parseInt(btn.getAttribute('data-jump-index'), 10);
-          renderQuestion();
-          renderQuestionGrid();
+          goToQuestion(parseInt(btn.getAttribute('data-jump-index'), 10));
         });
       });
     }
 
-    // =========================================================================
-    // 10. RESULTS & REVIEW
-    // =========================================================================
-    async function finishQuiz() {
+    function handleNextOrFinish() {
       if (!state.isQuizActive) return;
-
-      const durationMs = stopQuizTimer();
-      state.lastDurationMs = durationMs;
-
-      const total = state.sessionQuestions.length;
-      const correct = state.sessionQuestions.filter((q) => q.isCorrect).length;
-      const wrong = total - correct;
-      const score100 = Math.round((correct / total) * 100);
-      const modeLabel = getModeLabel(state.settings);
-      const timestamp = new Date().toISOString();
-
-      saveHistory({
-        timestamp,
-        playerName: state.playerName,
-        correct,
-        wrong,
-        total,
-        score100,
-        durationMs,
-        modeLabel
-      });
-
-      document.getElementById('result-mode-text').textContent = `${state.playerName} • ${modeLabel}`;
-      document.getElementById('result-score-100').textContent = score100;
-      document.getElementById('result-correct').textContent = `${correct}/${total}`;
-      document.getElementById('result-duration').textContent = formatDurationMs(durationMs);
-
-      document.getElementById('filter-all').textContent = `Semua (${total})`;
-      document.getElementById('filter-wrong').textContent = `Hanya yang Salah (${wrong})`;
-
-      renderResultRankBanner(null, correct, durationMs);
-      setReviewFilter('all');
-      showScreen('results');
-
-      const candidate = {
-        key: normalizePlayerKey(state.playerName),
-        name: state.playerName,
-        correct,
-        total,
-        score100,
-        durationMs,
-        questionOrder: state.settings.questionOrder,
-        optionOrder: state.settings.optionOrder,
-        modeLabel,
-        timestamp
-      };
-
-      const rankResult = await submitLeaderboardScore(candidate);
-      renderResultRankBanner(rankResult, correct, durationMs);
-    }
-
-    function setReviewFilter(filter) {
-      state.reviewFilter = filter;
-      const btnAll = document.getElementById('filter-all');
-      const btnWrong = document.getElementById('filter-wrong');
-
-      if (filter === 'all') {
-        btnAll.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
-        btnWrong.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
-      } else {
-        btnWrong.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
-        btnAll.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
-      }
-
-      renderReviewList();
-    }
-
-    function renderReviewList() {
-      const container = document.getElementById('review-list');
-      const items = state.sessionQuestions
-        .map((q, idx) => ({ ...q, orderIndex: idx + 1 }))
-        .filter((q) => state.reviewFilter === 'all' || !q.isCorrect);
-
-      if (items.length === 0) {
-        container.innerHTML = `
-          <div class="p-8 text-center rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800">
-            <div class="font-bold text-base">Sempurna!</div>
-            <div class="text-sm mt-1">Tidak ada jawaban yang salah pada percobaan ini.</div>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = items.map((q) => {
-        const correctOpt = q.displayOptions.find((o) => o.isCorrect);
-        const userOpt = q.selectedOptionIndex !== null ? q.displayOptions[q.selectedOptionIndex] : null;
-        const statusBadge = q.isCorrect
-          ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Benar</span>'
-          : '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Salah</span>';
-
-        return `
-          <div class="p-4 sm:p-5 rounded-2xl border ${q.isCorrect ? 'border-sage-200 bg-sage-50/30' : 'border-rose-200 bg-rose-50/30'}">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-xs font-bold text-slate-500">Soal ${q.orderIndex} (Asli #${q.id})</span>
-              ${statusBadge}
-            </div>
-            <p class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed mb-3">${escapeHtml(q.question)}</p>
-            <div class="space-y-1.5 text-xs sm:text-sm">
-              <div class="flex flex-col sm:flex-row sm:items-baseline gap-1">
-                <span class="font-semibold text-slate-500 shrink-0">Jawaban kamu:</span>
-                <span class="${q.isCorrect ? 'text-emerald-700 font-medium' : 'text-rose-700 font-medium'}">
-                  ${userOpt ? escapeHtml(userOpt.text) : 'Tidak dijawab'}
-                </span>
-              </div>
-              ${!q.isCorrect ? `
-                <div class="flex flex-col sm:flex-row sm:items-baseline gap-1">
-                  <span class="font-semibold text-slate-500 shrink-0">Jawaban benar:</span>
-                  <span class="text-emerald-700 font-semibold">${escapeHtml(correctOpt.text)}</span>
-                </div>
-              ` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // =========================================================================
-    // 11. EVENT LISTENERS
-    // =========================================================================
-    playerNameInput.addEventListener('input', () => {
-      if (sanitizePlayerName(playerNameInput.value).length >= 2) {
-        playerNameError.classList.add('hidden');
-        playerNameInput.classList.remove('border-rose-400', 'bg-rose-50/40');
-      }
-    });
-
-    playerNameInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        startQuiz(false);
-      }
-    });
-
-    document.getElementById('btn-start-quiz').addEventListener('click', () => startQuiz(false));
-
-    document.getElementById('btn-refresh-leaderboard').addEventListener('click', () => {
-      loadLeaderboard();
-    });
-
-    document.getElementById('btn-clear-local-leaderboard').addEventListener('click', () => {
-      showConfirmModal(
-        'Reset Papan Peringkat Lokal?',
-        'Semua data peringkat lokal di browser ini akan dihapus.',
-        () => {
-          clearLocalLeaderboard();
-          loadLeaderboard();
-        }
-      );
-    });
-
-    document.querySelectorAll('.lb-filter-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        setLeaderboardFilter(btn.getAttribute('data-lb-filter'));
-      });
-    });
-
-    document.getElementById('btn-prev-question').addEventListener('click', () => {
-      if (state.currentIndex > 0) {
-        state.currentIndex--;
-        renderQuestion();
-        renderQuestionGrid();
-      }
-    });
-
-    document.getElementById('btn-next-question').addEventListener('click', () => {
+      cancelPendingAutoNext();
       if (state.currentIndex < state.sessionQuestions.length - 1) {
-        state.currentIndex++;
-        renderQuestion();
-        renderQuestionGrid();
+        SoundFX.click();
+        goToQuestion(state.currentIndex + 1);
       } else {
         const unanswered = state.sessionQuestions.filter((q) => !q.isAnswered).length;
         if (unanswered > 0) {
@@ -2167,8 +2808,337 @@ END.`;
           finishQuiz();
         }
       }
+    }
+
+    // =========================================================================
+    // 11. RESULTS, ANIMATED RING, SHARE & REVIEW
+    // =========================================================================
+    function animateScoreRing(score100) {
+      const ring = document.getElementById('result-score-ring');
+      const scoreEl = document.getElementById('result-score-100');
+      if (!ring || !scoreEl) return;
+
+      const targetOffset = RING_CIRCUMFERENCE * (1 - Math.min(100, Math.max(0, score100)) / 100);
+      ring.classList.remove('text-sage-500', 'dark:text-sage-400', 'text-emerald-500', 'text-amber-500', 'text-rose-500');
+      if (score100 >= 80) {
+        ring.classList.add('text-emerald-500');
+      } else if (score100 >= 55) {
+        ring.classList.add('text-amber-500');
+      } else {
+        ring.classList.add('text-rose-500');
+      }
+
+      if (prefersReducedMotion() || typeof requestAnimationFrame !== 'function') {
+        ring.style.strokeDashoffset = String(targetOffset);
+        scoreEl.textContent = String(score100);
+        return;
+      }
+
+      ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+      scoreEl.textContent = '0';
+
+      requestAnimationFrame(() => {
+        ring.style.strokeDashoffset = String(targetOffset);
+        const startPerf = performance.now();
+        const dur = 680;
+        function step(now) {
+          const p = Math.min(1, (now - startPerf) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          scoreEl.textContent = String(Math.round(score100 * eased));
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    async function finishQuiz() {
+      if (!state.isQuizActive) return;
+
+      const durationMs = stopQuizTimer();
+      state.lastDurationMs = durationMs;
+
+      const total = state.sessionQuestions.length;
+      const correct = state.sessionQuestions.filter((q) => q.isCorrect).length;
+      const wrong = total - correct;
+      const score100 = Math.round((correct / total) * 100);
+      const answeredCount = state.sessionQuestions.filter((q) => q.isAnswered).length;
+      const avgMs = answeredCount > 0 ? durationMs / answeredCount : durationMs / total;
+      const modeLabel = getModeLabel(state.settings);
+      const timestamp = new Date().toISOString();
+
+      saveHistory({
+        timestamp,
+        playerName: state.playerName,
+        correct,
+        wrong,
+        total,
+        score100,
+        durationMs,
+        bestStreak: state.bestStreak,
+        modeLabel
+      });
+
+      const headline = document.getElementById('result-headline');
+      if (score100 === 100) {
+        headline.textContent = 'Sempurna! Semua Benar!';
+      } else if (score100 >= 80) {
+        headline.textContent = 'Keren! Penguasaan Mantap!';
+      } else if (score100 >= 60) {
+        headline.textContent = 'Bagus! Tinggal Dipertajam!';
+      } else {
+        headline.textContent = 'Kuis Selesai — Yuk Coba Lagi!';
+      }
+
+      document.getElementById('result-mode-text').textContent = `${state.playerName} • ${modeLabel}`;
+      document.getElementById('result-correct').textContent = `${correct}/${total}`;
+      document.getElementById('result-duration').textContent = formatDurationMs(durationMs);
+      document.getElementById('result-avg-time').textContent = formatShortSeconds(avgMs);
+      document.getElementById('result-best-streak').textContent = `${state.bestStreak}x`;
+
+      document.getElementById('filter-all').textContent = `Semua (${total})`;
+      document.getElementById('filter-wrong').textContent = `Salah (${wrong})`;
+      document.getElementById('filter-correct').textContent = `Benar (${correct})`;
+
+      renderResultRankBanner(null, correct, durationMs);
+      setReviewFilter('all');
+      showScreen('results');
+      animateScoreRing(score100);
+
+      const candidate = {
+        key: normalizePlayerKey(state.playerName),
+        name: state.playerName,
+        correct,
+        total,
+        score100,
+        durationMs,
+        bestStreak: state.bestStreak,
+        questionOrder: state.settings.questionOrder,
+        optionOrder: state.settings.optionOrder,
+        modeLabel,
+        timestamp
+      };
+
+      const rankResult = await submitLeaderboardScore(candidate);
+      state.lastResultSummary = {
+        name: state.playerName,
+        rank: rankResult.rank,
+        totalPlayers: rankResult.totalPlayers,
+        isRankOne: rankResult.isRankOne,
+        correct,
+        total,
+        score100,
+        durationMs,
+        bestStreak: state.bestStreak
+      };
+
+      renderResultRankBanner(rankResult, correct, durationMs);
+      SoundFX.finish(rankResult.isRankOne);
+
+      if (rankResult.isRankOne) {
+        CelebrationFX.launch(true);
+      } else if (score100 >= 75 || rankResult.isNewPersonalBest) {
+        CelebrationFX.launch(false);
+      }
+    }
+
+    async function copyShareSummary() {
+      const s = state.lastResultSummary;
+      if (!s) return;
+      const prefix = s.isRankOne ? '🔥' : '🏆';
+      const rankPart = s.rank ? `Peringkat #${s.rank}` : 'Selesai';
+      const text = [
+        `${prefix} Kuis Teknik Kompilasi — ${rankPart}!`,
+        `Pemain: ${s.name}`,
+        `Benar: ${s.correct}/${s.total} (Nilai ${s.score100})`,
+        `Waktu: ${formatDurationMs(s.durationMs)} • Combo Terbaik: ${s.bestStreak}x`
+      ].join('\n');
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          SoundFX.click();
+          showToast('Ringkasan skor disalin ke clipboard!');
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        SoundFX.click();
+        showToast('Ringkasan skor disalin ke clipboard!');
+      } catch (e) {
+        showToast('Gagal menyalin otomatis. Silakan salin manual.');
+      }
+    }
+
+    function setReviewFilter(filter) {
+      state.reviewFilter = filter;
+      const map = {
+        all: document.getElementById('filter-all'),
+        wrong: document.getElementById('filter-wrong'),
+        correct: document.getElementById('filter-correct')
+      };
+
+      Object.entries(map).forEach(([key, btn]) => {
+        if (!btn) return;
+        btn.className = key === filter
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-arena-700 text-slate-900 dark:text-white shadow-sm transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+      });
+
+      renderReviewList();
+    }
+
+    function renderReviewList() {
+      const container = document.getElementById('review-list');
+      const items = state.sessionQuestions
+        .map((q, idx) => ({ ...q, orderIndex: idx + 1 }))
+        .filter((q) => {
+          if (state.reviewFilter === 'wrong') return !q.isCorrect;
+          if (state.reviewFilter === 'correct') return q.isCorrect;
+          return true;
+        });
+
+      if (items.length === 0) {
+        const emptyTitle = state.reviewFilter === 'wrong' ? 'Sempurna!' : 'Belum ada yang benar';
+        const emptySub = state.reviewFilter === 'wrong'
+          ? 'Tidak ada jawaban yang salah pada percobaan ini.'
+          : 'Belum ada soal yang terjawab benar pada percobaan ini.';
+        container.innerHTML = `
+          <div class="p-8 text-center rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-200">
+            <div class="font-bold text-base">${emptyTitle}</div>
+            <div class="text-sm mt-1">${emptySub}</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map((q) => {
+        const correctOpt = q.displayOptions.find((o) => o.isCorrect);
+        const userOpt = q.selectedOptionIndex !== null ? q.displayOptions[q.selectedOptionIndex] : null;
+        const statusBadge = q.isCorrect
+          ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200">Benar</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 dark:bg-rose-900/60 text-rose-800 dark:text-rose-200">Salah</span>';
+        const timeTag = typeof q.timeSpentMs === 'number'
+          ? `<span class="text-[11px] font-mono tabular-nums text-slate-400 dark:text-slate-500">${formatShortSeconds(q.timeSpentMs)}</span>`
+          : '';
+
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl border ${q.isCorrect ? 'border-sage-200 dark:border-arena-700 bg-sage-50/30 dark:bg-arena-850/60' : 'border-rose-200 dark:border-rose-900/60 bg-rose-50/30 dark:bg-rose-950/25'}">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Soal ${q.orderIndex} (Asli #${q.id})</span>
+                ${timeTag}
+              </div>
+              ${statusBadge}
+            </div>
+            <p class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white leading-relaxed mb-3">${escapeHtml(q.question)}</p>
+            <div class="space-y-1.5 text-xs sm:text-sm">
+              <div class="flex flex-col sm:flex-row sm:items-baseline gap-1">
+                <span class="font-semibold text-slate-500 dark:text-slate-400 shrink-0">Jawaban kamu:</span>
+                <span class="${q.isCorrect ? 'text-emerald-700 dark:text-emerald-300 font-medium' : 'text-rose-700 dark:text-rose-300 font-medium'}">
+                  ${userOpt ? escapeHtml(userOpt.text) : 'Tidak dijawab'}
+                </span>
+              </div>
+              ${!q.isCorrect ? `
+                <div class="flex flex-col sm:flex-row sm:items-baseline gap-1">
+                  <span class="font-semibold text-slate-500 dark:text-slate-400 shrink-0">Jawaban benar:</span>
+                  <span class="text-emerald-700 dark:text-emerald-300 font-semibold">${escapeHtml(correctOpt.text)}</span>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 12. EVENT LISTENERS & KEYBOARD SHORTCUTS
+    // =========================================================================
+    document.getElementById('btn-toggle-theme').addEventListener('click', () => {
+      SoundFX.click();
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
     });
 
+    document.getElementById('btn-toggle-sound').addEventListener('click', () => {
+      const next = !state.soundEnabled;
+      applySoundPreference(next);
+      if (next) SoundFX.click();
+      showToast(next ? 'Efek suara diaktifkan' : 'Mode senyap aktif');
+    });
+
+    settingAutonext.addEventListener('change', () => {
+      SoundFX.click();
+      applyAutoNextPreference(settingAutonext.checked);
+    });
+
+    document.getElementById('btn-toggle-autonext-live').addEventListener('click', () => {
+      SoundFX.click();
+      applyAutoNextPreference(!state.autoNext);
+      showToast(state.autoNext ? 'Mode Kilat aktif (pindah soal otomatis)' : 'Mode Kilat dimatikan');
+    });
+
+    document.getElementById('btn-cancel-autonext').addEventListener('click', () => {
+      cancelPendingAutoNext();
+      showToast('Pindah otomatis ditahan');
+    });
+
+    playerNameInput.addEventListener('input', () => {
+      if (sanitizePlayerName(playerNameInput.value).length >= 2) {
+        playerNameError.classList.add('hidden');
+        playerNameInput.classList.remove('border-rose-400', 'bg-rose-50/40', 'dark:bg-rose-950/30');
+      }
+      updatePersonalBestChip();
+    });
+
+    playerNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        startQuiz(false);
+      }
+    });
+
+    document.getElementById('btn-start-quiz').addEventListener('click', () => startQuiz(false));
+
+    document.getElementById('btn-refresh-leaderboard').addEventListener('click', () => {
+      SoundFX.click();
+      loadLeaderboard();
+    });
+
+    document.getElementById('btn-clear-local-leaderboard').addEventListener('click', () => {
+      showConfirmModal(
+        'Reset Papan Peringkat Lokal?',
+        'Semua data peringkat lokal di browser ini akan dihapus.',
+        () => {
+          clearLocalLeaderboard();
+          loadLeaderboard();
+          showToast('Papan peringkat lokal direset');
+        }
+      );
+    });
+
+    document.querySelectorAll('.lb-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        SoundFX.click();
+        setLeaderboardFilter(btn.getAttribute('data-lb-filter'));
+      });
+    });
+
+    document.getElementById('btn-prev-question').addEventListener('click', () => {
+      if (state.currentIndex > 0) {
+        SoundFX.click();
+        goToQuestion(state.currentIndex - 1);
+      }
+    });
+
+    document.getElementById('btn-next-question').addEventListener('click', handleNextOrFinish);
     document.getElementById('btn-finish-early').addEventListener('click', finishQuiz);
 
     document.getElementById('btn-back-settings').addEventListener('click', () => {
@@ -2184,10 +3154,12 @@ END.`;
     });
 
     document.getElementById('btn-retry-same').addEventListener('click', () => startQuiz(true));
+    document.getElementById('btn-share-result').addEventListener('click', copyShareSummary);
     document.getElementById('btn-change-settings').addEventListener('click', () => showScreen('settings'));
 
     document.getElementById('filter-all').addEventListener('click', () => setReviewFilter('all'));
     document.getElementById('filter-wrong').addEventListener('click', () => setReviewFilter('wrong'));
+    document.getElementById('filter-correct').addEventListener('click', () => setReviewFilter('correct'));
 
     document.getElementById('btn-clear-history').addEventListener('click', () => {
       showConfirmModal(
@@ -2196,16 +3168,51 @@ END.`;
         () => {
           clearHistory();
           renderHistory();
+          showToast('Riwayat percobaan dihapus');
         }
       );
     });
 
-    // Initialize
+    // Global Keyboard Shortcuts (Speedrun friendly)
+    document.addEventListener('keydown', (e) => {
+      const modalOpen = !confirmModal.classList.contains('hidden');
+      if (modalOpen) {
+        if (e.key === 'Escape') hideConfirmModal();
+        return;
+      }
+
+      if (!state.isQuizActive) return;
+
+      const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const key = e.key.toLowerCase();
+      const optionMap = { a: 0, b: 1, c: 2, d: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+
+      if (key in optionMap) {
+        e.preventDefault();
+        handleSelectOption(optionMap[key]);
+      } else if (e.key === 'Enter' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleNextOrFinish();
+      } else if (e.key === 'ArrowLeft') {
+        if (state.currentIndex > 0) {
+          e.preventDefault();
+          SoundFX.click();
+          goToQuestion(state.currentIndex - 1);
+        }
+      }
+    });
+
+    // Initialize preferences & state
     const savedName = getSavedPlayerName();
     if (savedName) {
       playerNameInput.value = savedName;
       state.playerName = savedName;
     }
+    applyTheme(getPref(THEME_KEY, 'light'));
+    applySoundPreference(getPref(SOUND_KEY, '1') !== '0');
+    applyAutoNextPreference(getPref(AUTONEXT_KEY, '0') === '1');
     updateRadioDots();
     renderHistory();
     loadLeaderboard();

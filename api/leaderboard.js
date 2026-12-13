@@ -137,6 +137,10 @@ module.exports = async function handler(req, res) {
       const durationMs = Math.round(Number(body.durationMs));
       const questionOrder = body.questionOrder === 'random' ? 'random' : 'sequential';
       const optionOrder = body.optionOrder === 'random' ? 'random' : 'original';
+      const rawStreak = Number(body.bestStreak);
+      const bestStreak = Number.isInteger(rawStreak) && rawStreak >= 0 && rawStreak <= TOTAL_QUESTIONS
+        ? rawStreak
+        : 0;
 
       if (
         !Number.isInteger(correct) ||
@@ -162,6 +166,7 @@ module.exports = async function handler(req, res) {
         total: TOTAL_QUESTIONS,
         score100: Math.round((correct / TOTAL_QUESTIONS) * 100),
         durationMs,
+        bestStreak,
         questionOrder,
         optionOrder,
         modeLabel: `Soal: ${questionOrder === 'random' ? 'Acak' : 'Berurut'} • Pilihan: ${optionOrder === 'random' ? 'Acak' : 'Sama'}`,
