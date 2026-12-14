@@ -524,15 +524,46 @@
         <div class="space-y-6">
           <!-- Nama Pemain -->
           <div>
-            <label for="player-name-input" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">Nama Pemain</label>
-            <input
-              id="player-name-input"
-              type="text"
-              maxlength="30"
-              autocomplete="nickname"
-              placeholder="Contoh: Kevin, Andi_TI, Rina..."
-              class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 dark:border-arena-700 bg-slate-50/60 dark:bg-arena-850 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm sm:text-base font-medium focus:outline-none focus:border-sage-500 dark:focus:border-sage-400 focus:bg-white dark:focus:bg-arena-900 transition"
-            />
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <label for="player-name-input" class="block text-sm font-semibold text-slate-700 dark:text-slate-200">Nama Pemain</label>
+                <span id="player-name-lock-badge" class="hidden inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sage-100 dark:bg-sage-900/50 text-sage-800 dark:text-sage-200 border border-sage-200/80 dark:border-sage-700">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                  Terkunci • 1 orang 1 nama
+                </span>
+              </div>
+              <button
+                id="btn-unlock-player-name"
+                type="button"
+                class="hidden inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-sage-700 dark:hover:text-sage-300 transition"
+              >
+                Buka Kunci (Admin)
+              </button>
+            </div>
+            <div class="relative">
+              <input
+                id="player-name-input"
+                type="text"
+                maxlength="30"
+                autocomplete="nickname"
+                placeholder="Contoh: Kevin, Andi_TI, Rina..."
+                class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 dark:border-arena-700 bg-slate-50/60 dark:bg-arena-850 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm sm:text-base font-medium focus:outline-none focus:border-sage-500 dark:focus:border-sage-400 focus:bg-white dark:focus:bg-arena-900 transition"
+              />
+              <span
+                id="player-name-lock-icon"
+                aria-hidden="true"
+                class="hidden pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sage-600 dark:text-sage-400"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </span>
+            </div>
+            <p id="player-name-hint" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+              Satu orang hanya boleh pakai 1 nama. Nama akan dikunci di perangkat ini saat kuis dimulai.
+            </p>
             <p id="player-name-error" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400 mt-1.5">
               Isi nama panggilan minimal 2 karakter supaya nilaimu bisa dicatat di papan peringkat.
             </p>
@@ -616,8 +647,8 @@
 
           <!-- Start Button -->
           <div class="pt-1">
-            <button id="btn-start-quiz" type="button" class="w-full py-3.5 px-6 rounded-2xl bg-sage-500 hover:bg-sage-600 dark:bg-sage-500 dark:hover:bg-sage-400 active:scale-[0.99] text-white font-bold text-base shadow-sm transition flex items-center justify-center gap-2.5">
-              <span>Mulai Kuis Sekarang</span>
+            <button id="btn-start-quiz" type="button" class="w-full py-3.5 px-6 rounded-2xl bg-sage-500 hover:bg-sage-600 dark:bg-sage-500 dark:hover:bg-sage-400 active:scale-[0.99] text-white font-bold text-base shadow-sm transition flex items-center justify-center gap-2.5 disabled:opacity-60 disabled:pointer-events-none">
+              <span id="btn-start-quiz-label">Mulai Kuis Sekarang</span>
               <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-white/20 text-[11px] font-mono font-semibold">Enter</span>
             </button>
           </div>
@@ -983,8 +1014,8 @@
         </svg>
       </div>
 
-      <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Reset Papan Peringkat Lokal</h3>
-      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+      <h3 id="reset-auth-title" class="text-lg font-extrabold text-slate-900 dark:text-white">Reset Papan Peringkat Lokal</h3>
+      <p id="reset-auth-desc" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
         Masukkan password untuk menghapus data papan peringkat lokal. Maksimal 3 kali percobaan.
       </p>
 
@@ -1451,6 +1482,10 @@ END.`;
     // =========================================================================
     const STORAGE_KEY = 'kuis_teknik_kompilasi_history_v1';
     const PLAYER_NAME_KEY = 'kuis_teknik_kompilasi_player_name_v1';
+    const DEVICE_ID_KEY = 'kuis_teknik_kompilasi_device_id_v1';
+    const LOCKED_NAME_KEY = 'kuis_teknik_kompilasi_locked_name_v1';
+    const DEVICE_ID_COOKIE = 'kuis_tekom_did';
+    const LOCKED_NAME_COOKIE = 'kuis_tekom_lname';
     const LOCAL_LEADERBOARD_KEY = 'kuis_teknik_kompilasi_leaderboard_v1';
     const THEME_KEY = 'kuis_teknik_kompilasi_theme_v1';
     const SOUND_KEY = 'kuis_teknik_kompilasi_sound_v1';
@@ -1460,6 +1495,9 @@ END.`;
 
     let state = {
       playerName: '',
+      deviceId: '',
+      lockedPlayerName: '',
+      isClaimingName: false,
       theme: 'light',       // 'light' | 'dark'
       soundEnabled: true,
       autoNext: false,
@@ -1586,6 +1624,140 @@ END.`;
 
     function savePlayerName(name) {
       setPref(PLAYER_NAME_KEY, sanitizePlayerName(name));
+    }
+
+    function getCookieValue(name) {
+      try {
+        const raw = document.cookie || '';
+        const parts = raw.split(';');
+        const prefix = `${name}=`;
+        for (let i = 0; i < parts.length; i++) {
+          const item = parts[i].trim();
+          if (item.startsWith(prefix)) {
+            return decodeURIComponent(item.slice(prefix.length));
+          }
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    function setCookieValue(name, value, days = 365) {
+      try {
+        const maxAge = Math.max(0, Math.round(days * 86400));
+        document.cookie = `${name}=${encodeURIComponent(String(value))}; max-age=${maxAge}; path=/; SameSite=Lax`;
+      } catch (e) {}
+    }
+
+    function deleteCookieValue(name) {
+      try {
+        document.cookie = `${name}=; max-age=0; path=/; SameSite=Lax`;
+      } catch (e) {}
+    }
+
+    function generateDeviceId() {
+      try {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return `dev_${window.crypto.randomUUID().replace(/-/g, '')}`;
+        }
+      } catch (e) {}
+      const randA = Math.random().toString(36).slice(2, 12);
+      const randB = Math.random().toString(36).slice(2, 12);
+      return `dev_${Date.now().toString(36)}${randA}${randB}`.slice(0, 36);
+    }
+
+    function getOrCreateDeviceId() {
+      const validRe = /^[a-zA-Z0-9_-]{8,64}$/;
+      const fromLs = getPref(DEVICE_ID_KEY, '');
+      const fromCookie = getCookieValue(DEVICE_ID_COOKIE);
+      let id = validRe.test(fromLs) ? fromLs : (validRe.test(fromCookie) ? fromCookie : '');
+      if (!id) {
+        id = generateDeviceId();
+      }
+      setPref(DEVICE_ID_KEY, id);
+      setCookieValue(DEVICE_ID_COOKIE, id);
+      return id;
+    }
+
+    function getLockedPlayerName() {
+      const fromLs = sanitizePlayerName(getPref(LOCKED_NAME_KEY, ''));
+      const fromCookie = sanitizePlayerName(getCookieValue(LOCKED_NAME_COOKIE));
+      const locked = fromLs.length >= 2 ? fromLs : (fromCookie.length >= 2 ? fromCookie : '');
+      if (locked) {
+        setPref(LOCKED_NAME_KEY, locked);
+        setCookieValue(LOCKED_NAME_COOKIE, locked);
+      }
+      return locked;
+    }
+
+    function syncPlayerNameLockUi() {
+      const lockBadge = document.getElementById('player-name-lock-badge');
+      const unlockBtn = document.getElementById('btn-unlock-player-name');
+      const lockIcon = document.getElementById('player-name-lock-icon');
+      const hintEl = document.getElementById('player-name-hint');
+      const isLocked = Boolean(state.lockedPlayerName);
+
+      if (playerNameInput) {
+        playerNameInput.readOnly = isLocked;
+        if (isLocked) {
+          playerNameInput.value = state.lockedPlayerName;
+          playerNameInput.classList.add('pr-11', 'cursor-not-allowed', 'bg-sage-50/70', 'dark:bg-arena-850/90', 'border-sage-300', 'dark:border-sage-700');
+          playerNameInput.classList.remove('border-slate-200', 'dark:border-arena-700', 'bg-slate-50/60');
+        } else {
+          playerNameInput.classList.remove('pr-11', 'cursor-not-allowed', 'bg-sage-50/70', 'dark:bg-arena-850/90', 'border-sage-300', 'dark:border-sage-700');
+          playerNameInput.classList.add('border-slate-200', 'dark:border-arena-700', 'bg-slate-50/60');
+        }
+      }
+      if (lockBadge) lockBadge.classList.toggle('hidden', !isLocked);
+      if (unlockBtn) unlockBtn.classList.toggle('hidden', !isLocked);
+      if (lockIcon) lockIcon.classList.toggle('hidden', !isLocked);
+      if (hintEl) {
+        hintEl.textContent = isLocked
+          ? 'Nama terkunci untuk perangkat ini (1 orang 1 nama). Kamu tetap bebas mengulang kuis untuk memecahkan rekor.'
+          : 'Satu orang hanya boleh pakai 1 nama. Nama akan dikunci di perangkat ini saat kuis dimulai.';
+      }
+    }
+
+    function lockPlayerName(name) {
+      const clean = sanitizePlayerName(name);
+      if (clean.length < 2) return;
+      state.lockedPlayerName = clean;
+      state.playerName = clean;
+      setPref(LOCKED_NAME_KEY, clean);
+      setPref(PLAYER_NAME_KEY, clean);
+      setCookieValue(LOCKED_NAME_COOKIE, clean);
+      syncPlayerNameLockUi();
+      updatePersonalBestChip();
+    }
+
+    function unlockPlayerNameLocal() {
+      state.lockedPlayerName = '';
+      try {
+        localStorage.removeItem(LOCKED_NAME_KEY);
+      } catch (e) {}
+      deleteCookieValue(LOCKED_NAME_COOKIE);
+      syncPlayerNameLockUi();
+      clearPlayerNameError();
+    }
+
+    function showPlayerNameError(message) {
+      if (playerNameError) {
+        playerNameError.textContent = message;
+        playerNameError.classList.remove('hidden');
+      }
+      if (playerNameInput) {
+        playerNameInput.classList.add('border-rose-400', 'bg-rose-50/40', 'dark:bg-rose-950/30');
+        if (!playerNameInput.readOnly) playerNameInput.focus();
+      }
+      SoundFX.wrong();
+    }
+
+    function clearPlayerNameError() {
+      if (playerNameError) {
+        playerNameError.classList.add('hidden');
+      }
+      if (playerNameInput) {
+        playerNameInput.classList.remove('border-rose-400', 'bg-rose-50/40', 'dark:bg-rose-950/30');
+      }
     }
 
     function getHistory() {
@@ -2190,12 +2362,15 @@ END.`;
 
     const resetAuthModal = document.getElementById('reset-auth-modal');
     const resetAuthCard = document.getElementById('reset-auth-card');
+    const resetAuthTitle = document.getElementById('reset-auth-title');
+    const resetAuthDesc = document.getElementById('reset-auth-desc');
     const resetAuthForm = document.getElementById('reset-auth-form');
     const resetPasswordInput = document.getElementById('reset-password-input');
     const resetAuthFeedback = document.getElementById('reset-auth-feedback');
     const btnSubmitResetAuth = document.getElementById('btn-submit-reset-auth');
 
     let resetCooldownInterval = null;
+    let authModalMode = 'reset-local'; // 'reset-local' | 'unlock-name'
 
     function hashResetSecret(str, seed) {
       let x = seed >>> 0;
@@ -2305,10 +2480,21 @@ END.`;
       }, 1000);
     }
 
-    function openResetAuthModal() {
+    function openAuthModal(mode = 'reset-local') {
+      authModalMode = mode === 'unlock-name' ? 'unlock-name' : 'reset-local';
       cancelPendingAutoNext();
       LenisController.pause();
       SoundFX.click();
+
+      if (authModalMode === 'unlock-name') {
+        if (resetAuthTitle) resetAuthTitle.textContent = 'Buka Kunci Nama Pemain';
+        if (resetAuthDesc) resetAuthDesc.textContent = 'Masukkan password admin untuk membuka kunci nama di perangkat ini. Maksimal 3 kali percobaan.';
+        if (btnSubmitResetAuth) btnSubmitResetAuth.textContent = 'Buka Kunci Nama';
+      } else {
+        if (resetAuthTitle) resetAuthTitle.textContent = 'Reset Papan Peringkat Lokal';
+        if (resetAuthDesc) resetAuthDesc.textContent = 'Masukkan password untuk menghapus data papan peringkat lokal. Maksimal 3 kali percobaan.';
+        if (btnSubmitResetAuth) btnSubmitResetAuth.textContent = 'Konfirmasi Reset';
+      }
 
       if (resetPasswordInput) {
         resetPasswordInput.type = 'password';
@@ -2341,6 +2527,10 @@ END.`;
       }
     }
 
+    function openResetAuthModal() {
+      openAuthModal('reset-local');
+    }
+
     function closeResetAuthModal() {
       stopResetCooldownTicker();
       if (resetAuthModal) resetAuthModal.classList.add('hidden');
@@ -2348,7 +2538,7 @@ END.`;
       LenisController.resume();
     }
 
-    function handleResetAuthSubmit(e) {
+    async function handleResetAuthSubmit(e) {
       if (e && typeof e.preventDefault === 'function') e.preventDefault();
 
       if (syncResetCooldownUi(false)) {
@@ -2367,6 +2557,42 @@ END.`;
 
       if (verifyResetPassword(entered)) {
         saveResetAuthState({ failedAttempts: 0, lockedUntil: 0 });
+        if (authModalMode === 'unlock-name') {
+          const isFile = window.location.protocol === 'file:';
+          if (!isFile && state.leaderboard.mode !== 'local') {
+            try {
+              const res = await fetchWithTimeout('/api/leaderboard', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  action: 'unlock-device',
+                  deviceId: state.deviceId,
+                  password: entered
+                })
+              });
+              if (!res.ok) {
+                setResetFeedback('Gagal membuka kunci nama di server. Coba lagi.', 'error');
+                SoundFX.wrong();
+                return;
+              }
+            } catch (err) {
+              setResetFeedback('Koneksi ke server terputus. Coba lagi.', 'error');
+              SoundFX.wrong();
+              return;
+            }
+          }
+          unlockPlayerNameLocal();
+          closeResetAuthModal();
+          SoundFX.click();
+          if (playerNameInput) {
+            playerNameInput.value = '';
+            playerNameInput.focus();
+          }
+          updatePersonalBestChip();
+          showToast('Kunci nama dibuka! Silakan masukkan nama baru.');
+          return;
+        }
+
         clearLocalLeaderboard();
         closeResetAuthModal();
         loadLeaderboard();
@@ -2536,7 +2762,11 @@ END.`;
       const isFile = window.location.protocol === 'file:';
       if (!isFile) {
         try {
-          const res = await fetchWithTimeout('/api/leaderboard', { method: 'GET' });
+          const did = state.deviceId || getOrCreateDeviceId();
+          const url = did
+            ? `/api/leaderboard?deviceId=${encodeURIComponent(did)}`
+            : '/api/leaderboard';
+          const res = await fetchWithTimeout(url, { method: 'GET' });
           if (res.ok) {
             const data = await res.json();
             if (data && data.configured === true && Array.isArray(data.entries)) {
@@ -2544,6 +2774,9 @@ END.`;
               state.leaderboard.entries = data.entries.sort(compareEntries);
               state.leaderboard.totalPlayers = data.totalPlayers ?? data.entries.length;
               state.leaderboard.loading = false;
+              if (data.lockedName) {
+                lockPlayerName(data.lockedName);
+              }
               renderAllLeaderboards();
               return;
             }
@@ -2561,8 +2794,58 @@ END.`;
       renderAllLeaderboards();
     }
 
+    async function claimPlayerNameOnline(name) {
+      const isFile = window.location.protocol === 'file:';
+      const did = state.deviceId || getOrCreateDeviceId();
+      if (isFile || state.leaderboard.mode === 'local') {
+        return { ok: true, mode: 'local', lockedName: name };
+      }
+
+      try {
+        const res = await fetchWithTimeout('/api/leaderboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'claim',
+            name,
+            deviceId: did
+          })
+        });
+        const data = await res.json().catch(() => null);
+
+        if (res.status === 409 && data) {
+          return {
+            ok: false,
+            mode: 'online',
+            code: data.code || 'NAME_CONFLICT',
+            lockedName: data.lockedName || null,
+            error: data.error || 'Nama ini tidak dapat digunakan.'
+          };
+        }
+
+        if (res.ok && data) {
+          if (data.configured === false) {
+            return { ok: true, mode: 'local', lockedName: name };
+          }
+          if (data.ok) {
+            return { ok: true, mode: 'online', lockedName: data.lockedName || name };
+          }
+        }
+
+        return {
+          ok: false,
+          mode: 'online',
+          code: 'CLAIM_ERROR',
+          error: (data && data.error) || 'Gagal memverifikasi nama. Coba lagi.'
+        };
+      } catch (err) {
+        return { ok: true, mode: 'local', lockedName: name };
+      }
+    }
+
     async function submitLeaderboardScore(candidate) {
       const isFile = window.location.protocol === 'file:';
+      const did = state.deviceId || getOrCreateDeviceId();
 
       if (!isFile && state.leaderboard.mode !== 'local') {
         try {
@@ -2571,6 +2854,7 @@ END.`;
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               name: candidate.name,
+              deviceId: did,
               correct: candidate.correct,
               total: candidate.total,
               durationMs: candidate.durationMs,
@@ -2580,30 +2864,50 @@ END.`;
             })
           });
 
-          if (res.ok) {
-            const data = await res.json();
-            if (data && data.configured === true && Array.isArray(data.entries)) {
-              state.leaderboard.mode = 'online';
-              state.leaderboard.entries = data.entries.sort(compareEntries);
-              state.leaderboard.totalPlayers = data.totalPlayers ?? data.entries.length;
-              renderAllLeaderboards();
-              return {
-                mode: 'online',
-                isNewPersonalBest: Boolean(data.isNewPersonalBest),
-                isRankOne: Boolean(data.isRankOne),
-                rank: data.rank,
-                totalPlayers: state.leaderboard.totalPlayers,
-                bestRecord: data.bestRecord || candidate,
-                entries: state.leaderboard.entries
-              };
+          const data = await res.json().catch(() => null);
+
+          if (res.status === 409 && data) {
+            if (data.code === 'DEVICE_LOCKED' && data.lockedName) {
+              lockPlayerName(data.lockedName);
             }
+            showToast(data.error || 'Satu orang hanya boleh menggunakan 1 nama.');
+            return {
+              mode: 'online',
+              rejected: true,
+              error: data.error || 'Nama ditolak oleh server.',
+              isNewPersonalBest: false,
+              isRankOne: false,
+              rank: null,
+              totalPlayers: state.leaderboard.totalPlayers,
+              bestRecord: null,
+              entries: state.leaderboard.entries
+            };
+          }
+
+          if (res.ok && data && data.configured === true && Array.isArray(data.entries)) {
+            state.leaderboard.mode = 'online';
+            state.leaderboard.entries = data.entries.sort(compareEntries);
+            state.leaderboard.totalPlayers = data.totalPlayers ?? data.entries.length;
+            if (data.lockedName) {
+              lockPlayerName(data.lockedName);
+            }
+            renderAllLeaderboards();
+            return {
+              mode: 'online',
+              isNewPersonalBest: Boolean(data.isNewPersonalBest),
+              isRankOne: Boolean(data.isRankOne),
+              rank: data.rank,
+              totalPlayers: state.leaderboard.totalPlayers,
+              bestRecord: data.bestRecord || candidate,
+              entries: state.leaderboard.entries
+            };
           }
         } catch (err) {
           // Fallback ke lokal
         }
       }
 
-      const localResult = saveLocalLeaderboardEntry(candidate);
+      const localResult = saveLocalLeaderboardEntry({ ...candidate, deviceId: did });
       state.leaderboard.mode = 'local';
       state.leaderboard.entries = localResult.entries;
       state.leaderboard.totalPlayers = localResult.totalPlayers;
@@ -2942,6 +3246,17 @@ END.`;
         return;
       }
 
+      if (info.rejected) {
+        rankValueEl.textContent = '#-';
+        bestNote.classList.add('hidden');
+        banner.innerHTML = `
+          <div class="px-4 py-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-200 text-sm font-semibold">
+            ${escapeHtml(info.error || 'Skor tidak dapat disimpan: satu orang hanya boleh menggunakan 1 nama.')}
+          </div>
+        `;
+        return;
+      }
+
       const rank = info.rank;
       const totalPlayers = info.totalPlayers || info.entries.length;
       rankValueEl.textContent = rank ? `#${rank}` : '#-';
@@ -3174,16 +3489,17 @@ END.`;
     // 10. QUIZ ENGINE (STREAK, SHORTCUTS, AUTO-NEXT, SEGMENTED HUD)
     // =========================================================================
     function validatePlayerName() {
+      if (state.lockedPlayerName) {
+        clearPlayerNameError();
+        if (playerNameInput) playerNameInput.value = state.lockedPlayerName;
+        return state.lockedPlayerName;
+      }
       const cleaned = sanitizePlayerName(playerNameInput.value);
       if (cleaned.length < 2) {
-        playerNameError.classList.remove('hidden');
-        playerNameInput.classList.add('border-rose-400', 'bg-rose-50/40', 'dark:bg-rose-950/30');
-        playerNameInput.focus();
-        SoundFX.wrong();
+        showPlayerNameError('Isi nama panggilan minimal 2 karakter supaya nilaimu bisa dicatat di papan peringkat.');
         return null;
       }
-      playerNameError.classList.add('hidden');
-      playerNameInput.classList.remove('border-rose-400', 'bg-rose-50/40', 'dark:bg-rose-950/30');
+      clearPlayerNameError();
       playerNameInput.value = cleaned;
       savePlayerName(cleaned);
       return cleaned;
@@ -3336,23 +3652,67 @@ END.`;
       }, 140);
     }
 
-    function startQuiz(useCurrentSettings = false) {
+    async function startQuiz(useCurrentSettings = false) {
+      if (state.isClaimingName) return;
+
       if (!useCurrentSettings) {
         const validName = validatePlayerName();
         if (!validName) return;
-        state.playerName = validName;
+
+        if (!state.lockedPlayerName) {
+          const startBtn = document.getElementById('btn-start-quiz');
+          const startLabel = document.getElementById('btn-start-quiz-label');
+          state.isClaimingName = true;
+          if (startBtn) startBtn.disabled = true;
+          if (startLabel) startLabel.textContent = 'Memeriksa nama...';
+
+          try {
+            const claimRes = await claimPlayerNameOnline(validName);
+            if (!claimRes.ok) {
+              if (claimRes.code === 'DEVICE_LOCKED' && claimRes.lockedName) {
+                lockPlayerName(claimRes.lockedName);
+              }
+              showPlayerNameError(claimRes.error || 'Nama ini tidak dapat digunakan.');
+              return;
+            }
+
+            if (claimRes.mode === 'local') {
+              const localEntries = getLocalLeaderboard();
+              const wantedKey = normalizePlayerKey(validName);
+              const conflict = localEntries.find(
+                (item) => item.key === wantedKey && item.deviceId && item.deviceId !== state.deviceId
+              );
+              if (conflict) {
+                showPlayerNameError(`Nama "${validName}" sudah dipakai pemain lain. Gunakan nama lain yang berbeda.`);
+                return;
+              }
+            }
+
+            lockPlayerName(claimRes.lockedName || validName);
+          } finally {
+            state.isClaimingName = false;
+            if (startBtn) startBtn.disabled = false;
+            if (startLabel) startLabel.textContent = 'Mulai Kuis Sekarang';
+          }
+        }
+
+        state.playerName = state.lockedPlayerName || validName;
 
         const qOrderEl = document.querySelector('input[name="questionOrder"]:checked');
         const oOrderEl = document.querySelector('input[name="optionOrder"]:checked');
         state.settings.questionOrder = qOrderEl ? qOrderEl.value : 'sequential';
         state.settings.optionOrder = oOrderEl ? oOrderEl.value : 'original';
-      } else if (!state.playerName) {
-        const fallbackName = validatePlayerName();
-        if (!fallbackName) {
-          showScreen('settings');
-          return;
+      } else {
+        if (state.lockedPlayerName) {
+          state.playerName = state.lockedPlayerName;
+        } else if (!state.playerName) {
+          const fallbackName = validatePlayerName();
+          if (!fallbackName) {
+            showScreen('settings');
+            return;
+          }
+          state.playerName = fallbackName;
         }
-        state.playerName = fallbackName;
       }
 
       SoundFX.click();
@@ -3877,9 +4237,12 @@ END.`;
     });
 
     playerNameInput.addEventListener('input', () => {
+      if (state.lockedPlayerName) {
+        playerNameInput.value = state.lockedPlayerName;
+        return;
+      }
       if (sanitizePlayerName(playerNameInput.value).length >= 2) {
-        playerNameError.classList.add('hidden');
-        playerNameInput.classList.remove('border-rose-400', 'bg-rose-50/40', 'dark:bg-rose-950/30');
+        clearPlayerNameError();
       }
       updatePersonalBestChip();
     });
@@ -3889,6 +4252,10 @@ END.`;
         e.preventDefault();
         startQuiz(false);
       }
+    });
+
+    document.getElementById('btn-unlock-player-name').addEventListener('click', () => {
+      openAuthModal('unlock-name');
     });
 
     document.getElementById('btn-start-quiz').addEventListener('click', () => startQuiz(false));
@@ -4049,11 +4416,18 @@ END.`;
       }
     });
 
-    // Initialize preferences, Lenis smooth scroll & state
-    const savedName = getSavedPlayerName();
-    if (savedName) {
-      playerNameInput.value = savedName;
-      state.playerName = savedName;
+    // Initialize preferences, device identity, Lenis smooth scroll & state
+    state.deviceId = getOrCreateDeviceId();
+    const initialLockedName = getLockedPlayerName();
+    if (initialLockedName) {
+      lockPlayerName(initialLockedName);
+    } else {
+      const savedName = getSavedPlayerName();
+      if (savedName) {
+        playerNameInput.value = savedName;
+        state.playerName = savedName;
+      }
+      syncPlayerNameLockUi();
     }
     applyTheme(getPref(THEME_KEY, 'light'));
     applySoundPreference(getPref(SOUND_KEY, '1') !== '0');
